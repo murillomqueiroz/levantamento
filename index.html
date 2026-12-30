@@ -48,11 +48,11 @@
 #aviso.visivel { opacity: 1; }
 #aviso.erro { background: #b02a37; }
 
-#croqui-editor { position: fixed; inset: 0; z-index: 2000; background: #fff; display: flex; flex-direction: column; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); user-select: none; -webkit-user-select: none; }
+#croqui-editor, .cq-editor { position: fixed; inset: 0; z-index: 2000; background: #fff; display: flex; flex-direction: column; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); user-select: none; -webkit-user-select: none; }
 .cq-topo { display: flex; gap: .4rem; padding: .5rem; border-bottom: 1px solid #dee2e6; overflow-x: auto; }
 .cq-topo .btn { white-space: nowrap; min-height: 40px; }
 .cq-area { flex: 1; position: relative; min-height: 0; }
-#cq-tela { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+#cq-tela, #ls-tela { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 #cq-dica { position: absolute; left: 8px; top: 8px; right: 60px; font-size: .85rem; color: #495057; pointer-events: none; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
 .cq-zoom { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; }
 .cq-zoom button { width: 42px; height: 42px; border: 1px solid #ced4da; border-radius: .4rem; background: #fff; font-size: 1.2rem; }
@@ -61,7 +61,22 @@
 .cq-barra button.ativo { background: #0d6efd; border-color: #0d6efd; color: #fff; }
 .cq-barra button.destaque { border-color: #198754; color: #146c43; font-weight: 600; }
 .cq-barra button.perigo { color: #b02a37; border-color: #b02a37; }
-#cq-sel { background: #e7f1ff; }
+#cq-sel, #ls-sel { background: #e7f1ff; }
+#ls-titulo { font-size: .9rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ls-abas { border-bottom: 1px solid #dee2e6; }
+#ls-abas button { flex: 1 0 auto; }
+.ls-info { display: flex; gap: .5rem; align-items: center; padding: .3rem .6rem; background: #f8f9fa; }
+.ls-info > div:first-child { flex: 1; min-width: 0; }
+.ls-info .cq-zoom { position: static; flex-direction: row; }
+#ls-dica { height: 3.75em; overflow: auto; font-size: .82rem; line-height: 1.25; color: #495057; }
+#ls-nota { padding: .25rem .6rem .35rem; font-size: .72rem; line-height: 1.2; color: #495057; }
+#ls-ferr button { display: flex; align-items: center; gap: .35rem; }
+#ls-ferr canvas { width: 24px; height: 24px; border-radius: 50%; }
+#ls-sel button:disabled { opacity: .4; }
+.dialogo-longo .dialogo-botoes { position: sticky; bottom: -1.1rem; margin-bottom: -1.1rem; padding: .6rem 0 1.1rem; background: #fff; }
+@media (max-width: 600px) { #ls-abas button { padding: 0 .4rem; font-size: .88rem; } #ls-ferr { display: grid; grid-template-rows: auto auto; grid-auto-flow: column; justify-content: start; } }
+.ls-item { display: flex; gap: .75rem; width: 100%; padding: .5rem; margin-bottom: .4rem; border: 1px solid #dee2e6; border-radius: .4rem; background: #fff; text-align: left; line-height: 1.2; }
+.ls-item strong { min-width: 3.6em; }
 .cq-linha { display: flex; align-items: center; border-top: 1px solid #dee2e6; }
 .cq-linha .cq-barra { flex: 1; min-width: 0; }
 .cq-cor { display: flex; flex-direction: column; align-items: center; font-size: .75rem; padding-left: .5rem; }
@@ -124,6 +139,15 @@
             <div class="cq-zoom"><button type="button" data-a="mais-zoom" aria-label="Aproximar">+</button><button type="button" data-a="menos-zoom" aria-label="Afastar">−</button><button type="button" data-a="enquadrar" aria-label="Ver tudo">⛶</button></div></div>
         <div id="cq-sel" class="cq-barra hidden"><button type="button" data-a="editar">Editar</button><button type="button" data-a="posicao">Posição</button><button type="button" data-a="girar">Girar 45°</button><button type="button" data-a="duplicar">Duplicar</button><button type="button" data-a="excluir" class="perigo">Excluir</button><button type="button" data-a="frente">Para frente</button><button type="button" data-a="tras">Para trás</button><button type="button" data-a="travar">Travar</button></div>
         <div class="cq-linha"><label class="cq-cor">Cor<input type="color" id="cq-cor" value="#000000"></label><div id="cq-ferr" class="cq-barra"></div></div>
+    </div>
+    <div id="lesoes-editor" class="cq-editor hidden">
+        <div class="cq-topo"><button type="button" class="btn btn-sm btn-success" data-ls="concluir">Concluir</button><button type="button" class="btn btn-sm btn-outline-secondary" data-ls="desfazer">Desfazer</button><button type="button" class="btn btn-sm btn-outline-secondary" data-ls="refazer">Refazer</button><button type="button" class="btn btn-sm btn-outline-secondary" data-ls="lista">Lista</button><button type="button" class="btn btn-sm btn-outline-secondary" data-ls="menu">Mais</button></div>
+        <div id="ls-abas" class="cq-barra"></div>
+        <div class="ls-info"><div><div id="ls-titulo"></div><div id="ls-dica"></div></div><div class="cq-zoom"><button type="button" aria-label="Aproximar" data-ls="mais-zoom">+</button><button type="button" aria-label="Afastar" data-ls="menos-zoom">−</button><button type="button" aria-label="Ver tudo" data-ls="enquadrar">⛶</button></div></div>
+        <div class="cq-area"><canvas id="ls-tela"></canvas></div>
+        <div id="ls-sel" class="cq-barra"><button type="button" data-ls="editar">Editar</button><button type="button" data-ls="girar">Girar marca</button><button type="button" class="perigo" data-ls="excluir">Apagar</button></div>
+        <div class="cq-linha"><div id="ls-ferr" class="cq-barra"></div></div>
+        <div id="ls-nota"></div>
     </div>
     <div id="ocupado" class="hidden" role="status"><div><div class="spinner-border text-primary"></div><p id="ocupado-msg"></p></div></div>
     <div id="aviso" role="alert"></div>
@@ -503,7 +527,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 </script>
     <script>'use strict';
 /* ===== 1-base.js: utilidades, diálogos, banco local (IndexedDB) e arquivo ZIP ===== */
-const VERSAO_APP = '2.2';
+const VERSAO_APP = '2.3';
 const $ = (s, e = document) => e.querySelector(s);
 const $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -554,7 +578,7 @@ function ocupado(msg) {
 }
 let dialogoAberto = null;
 /* dialogo({titulo, texto, campos:[{id,rot,tipo,valor,op,dica}], botoes:[{t,v,cls}]}) -> {acao, valores} */
-function dialogo({ titulo, texto = '', campos = [], botoes, montar }) {
+function dialogo({ titulo, texto = '', campos = [], botoes, montar, foco = true }) { // foco: false = não abre o teclado sozinho
     if (dialogoAberto) dialogoAberto('cancelar');
     botoes = botoes || [{ t: 'Cancelar', v: 'cancelar', cls: 'btn-outline-secondary' }, { t: 'OK', v: 'ok', cls: 'btn-primary' }];
     return new Promise(resolve => {
@@ -595,7 +619,7 @@ function dialogo({ titulo, texto = '', campos = [], botoes, montar }) {
         document.body.appendChild(fundo);
         dialogoAberto = fechar;
         if (montar) montar($('.dialogo-extra', fundo), fechar);
-        const primeiro = $('input[type=text],textarea', fundo);
+        const primeiro = foco && $('input[type=text],textarea', fundo);
         if (primeiro) { primeiro.focus(); if (primeiro.select) primeiro.select(); }
     });
 }
@@ -793,13 +817,18 @@ function montarFormulario() {
         if (add) { const s = SECOES[+add.dataset.add]; addItem(s, {}); marcarAlterado(); }
         if (rem) {
             const cartao = rem.closest('.item-card');
-            const cheio = $$('[data-campo]', cartao).some(x => x.value);
-            if (cheio && !await confirmar('Remover este item?', 'Os dados preenchidos nele serão apagados.', 'Remover')) return;
+            const les = listaLesoes(cartao._orig).length, cheio = les || $$('[data-campo]', cartao).some(x => x.value);
+            if (cheio && !await confirmar('Remover este item?', les ? `Os dados preenchidos nele e o croqui com ${contarLesoes(les)} serão apagados.` : 'Os dados preenchidos nele serão apagados.', 'Remover')) return;
             cartao.remove(); renumerar(); marcarAlterado();
         }
         if (e.target.id === 'btn-gps') obterGPSFormulario();
+        const bl = e.target.closest('[data-lesoes]'); if (bl) abrirLesoes(bl.closest('.item-card'));
     });
     $('#f-tipo').addEventListener('change', () => { aplicarTipo(''); });
+    $('#secoes').addEventListener('change', e => { // tipo, subtipo ou condição da vítima mudam onde o croqui de lesões aparece
+        if (!e.target.matches('#f-tipo, #f-subtipo, #lista-vitimas [data-campo=condicao]')) return;
+        const fora = atualizarLesoes(); if (fora) aviso(`O croqui com ${contarLesoes(fora)} continua guardado no registro, mas não sai no relatório com esta escolha.`);
+    });
     $('#form-view').addEventListener('input', e => {
         const m = e.target.dataset.mascara;
         if (m) {
@@ -817,7 +846,7 @@ function addItem(s, dados) {
     const d = document.createElement('div');
     d.className = 'item-card';
     d.innerHTML = `<div class="d-flex justify-content-between align-items-center mb-1"><strong data-num></strong><button type="button" class="btn btn-sm btn-outline-danger" data-remover>Remover</button></div>
-        <div class="row g-2">${s.campos.map(c => htmlCampo(c, 'i' + (++contadorItem), dados[c.id] ?? '')).join('')}</div>`;
+        <div class="row g-2">${s.campos.map(c => htmlCampo(c, 'i' + (++contadorItem), dados[c.id] ?? '')).join('')}</div>${s.lista === 'vitimas' ? '<div class="hidden mt-2" data-lesoes-area><button type="button" class="btn btn-outline-primary w-100" data-lesoes></button><div class="form-text"></div></div>' : ''}`;
     d._orig = dados; // campos desconhecidos são preservados ao salvar
     $('#lista-' + s.lista).appendChild(d);
     renumerar(); aplicarVisibilidade();
@@ -828,6 +857,18 @@ function renumerar() {
 function aplicarVisibilidade() {
     const tipo = $('#f-tipo').value;
     $$('#secoes [data-so]').forEach(e => e.classList.toggle('hidden', !e.dataset.so.split(' ').includes(tipo)));
+    atualizarLesoes();
+}
+/* Botão do croqui de lesões em cada vítima. Se já há lesões, o botão continua visível mesmo onde o croqui não se aplica.
+   Devolve quantas lesões ficaram fora do relatório. */
+function atualizarLesoes() {
+    const tipo = $('#f-tipo').value, sub = $('#f-subtipo').value; let fora = 0;
+    $$('#lista-vitimas .item-card').forEach(d => {
+        const n = listaLesoes(d._orig).length, cabe = cabeLesoes(tipo, sub, lerCampos(d)), a = $('[data-lesoes-area]', d); if (!cabe) fora += n;
+        a.classList.toggle('hidden', !cabe && !n); $('[data-lesoes]', a).textContent = n ? `Croqui de lesões (${contarLesoes(n)})` : 'Marcar lesões no corpo';
+        $('.form-text', a).textContent = cabe ? '' : 'Lesões guardadas. Não saem no relatório com este tipo de exame ou condição da vítima.';
+    });
+    return fora;
 }
 function aplicarTipo(sub) {
     const t = TIPOS[$('#f-tipo').value];
@@ -1477,6 +1518,474 @@ const Croqui = (() => {
     return { abrir, fechar, imagem, deImagem, vazio, legenda, _teste: () => ({ doc, vis, sel, desf: desf.length }) };
 })();
 
+/* ===== 4b-lesoes.js: croqui de lesões, um por vítima =====
+   Lesão: { id, n, vista, x, y, r, tipo, orificio, par, regiao, regiao_auto, comp, larg, medicao, obs }
+     x, y      posição em fração (0 a 1) da figura "vista"      r    giro da marca (radianos)
+     orificio  'entrada' | 'saida' | '' (só projétil)           par  nº do par entrada-saída (1 = E1-S1) ou null
+     medicao   'medida' | 'estimada' | 'nao' | '' (há dimensão, mas a situação não foi informada)
+   DIREITA E ESQUERDA SÃO SEMPRE AS DA VÍTIMA.
+   Tipos de lesão: lista TIPOS_LESAO. Nomes das regiões: funções reg* logo abaixo.  */
+const NOTA_LESOES = 'Lesões aparentes, observadas no exame perinecroscópico.';
+const NOTA_NECRO = 'A classificação definitiva cabe ao exame necroscópico.';
+/* m(c, R, orificio): desenha a marca centrada em (0,0), com raio R */
+const TIPOS_LESAO = {
+    escoriacao: { n: 'Escoriação', cor: '#d9480f', m(c, R) { c.lineWidth = R * .22; [-.75, -.25, .25, .75].forEach((k, i) => { c.beginPath(); c.moveTo(-R * (i % 2 ? .9 : .65), R * k + R * .18); c.lineTo(R * (i % 2 ? .65 : .9), R * k - R * .18); c.stroke(); }); } },
+    contusa: { n: 'Contusa', cor: '#a61e4d', m(c, R) { _pol(c, [...Array(14)].map((_, i) => { const a = i * Math.PI / 7, q = R * (i % 2 ? .62 : 1); return [q * Math.cos(a), q * Math.sin(a)]; })); c.fill(); } },
+    equimose: { n: 'Equimose / hematoma', cor: '#6741d9', m(c, R) { c.globalAlpha = .45; _eli(c, 0, 0, R, R * .8); c.fill(); c.globalAlpha = 1; c.lineWidth = R * .15; c.setLineDash([R * .3, R * .22]); c.stroke(); c.setLineDash([]); } },
+    cortante: { n: 'Cortante', cor: '#e03131', m(c, R) { c.beginPath(); c.moveTo(-R * 1.15, 0); c.quadraticCurveTo(0, -R * .42, R * 1.15, 0); c.quadraticCurveTo(0, R * .42, -R * 1.15, 0); c.fill(); } },
+    punctoria: { n: 'Punctória / perfurante', cor: '#1971c2', m(c, R) { _cir(c, 0, 0, R * .3); c.fill(); c.lineWidth = R * .16; _cir(c, 0, 0, R * .75); c.stroke(); } },
+    perfurocontusa: { n: 'Perfurocontusa (projétil)', cor: '#212529', m(c, R, o) {
+        c.lineWidth = R * .2;
+        if (o === 'saida') { _pol(c, [...Array(10)].map((_, i) => { const a = i * Math.PI / 5 - Math.PI / 2, q = R * (i % 2 ? .5 : 1.1); return [q * Math.cos(a), q * Math.sin(a)]; })); _fs(c, '#fff', '#212529'); }
+        else { _cir(c, 0, 0, R * .92); _fs(c, '#fff', '#212529'); if (o === 'entrada') { _cir(c, 0, 0, R * .55); c.fillStyle = '#212529'; c.fill(); } }
+    } },
+    perfurocortante: { n: 'Perfurocortante (ex.: faca)', cor: '#c2255c', m(c, R) { _pol(c, [[-R * 1.1, 0], [-R * .3, -R * .45], [R * .9, -R * .3], [R * .9, R * .3], [-R * .3, R * .45]]); c.fill(); } },
+    cortocontusa: { n: 'Cortocontusa (ex.: facão, foice)', cor: '#862e9c', m(c, R) { c.lineWidth = R * .36; c.beginPath(); c.moveTo(-R * 1.1, 0); c.lineTo(R * 1.1, 0); c.stroke(); c.lineWidth = R * .18; [-.6, 0, .6].forEach(k => { c.beginPath(); c.moveTo(R * k, -R * .55); c.lineTo(R * k, R * .55); c.stroke(); }); } },
+    fratura: { n: 'Fratura aparente', cor: '#0b7285', m(c, R) { c.lineWidth = R * .28; _pol(c, [[-R * 1.1, R * .3], [-R * .45, -R * .5], [0, R * .45], [R * .45, -R * .5], [R * 1.1, R * .3]], false); c.stroke(); } },
+    queimadura: { n: 'Queimadura', cor: '#e67700', m(c, R) { c.beginPath(); c.moveTo(0, -R * 1.15); c.bezierCurveTo(R * .25, -R * .4, R * .95, -R * .2, R * .75, R * .45); c.bezierCurveTo(R * .55, R * 1.05, -R * .55, R * 1.05, -R * .75, R * .45); c.bezierCurveTo(-R * .9, -R * .05, -R * .3, -R * .3, 0, -R * 1.15); c.fill(); } },
+    amputacao: { n: 'Amputação', cor: '#5c3317', m(c, R) { c.lineWidth = R * .3; [-.3, .3].forEach(k => { c.beginPath(); c.moveTo(-R * 1.1, R * k); c.lineTo(R * 1.1, R * k); c.stroke(); }); } }
+};
+const listaLesoes = v => v && Array.isArray(v.lesoes) ? v.lesoes.filter(l => l && typeof l === 'object') : [];
+/* Onde o croqui de lesões se aplica: crimes contra a vida e acidente com vítima fatal */
+const cabeLesoes = (tipo, subtipo, v) => tipo === 'vida' || (tipo === 'acidente' && (v.condicao ? v.condicao === 'Fatal' : subtipo === 'fatal'));
+const contarLesoes = n => n === 1 ? '1 lesão' : n + ' lesões';
+
+const Lesoes = (() => {
+    /* ================= Figuras =================
+       Desenho próprio e esquemático. Cada parte tem um contorno e uma função que dá o nome da região.
+       camadas: as partes de uma camada são unidas em um só contorno; a camada seguinte fica por cima. */
+    const macio = (pts, n = 6) => { // contorno fechado suavizado
+        const s = []; pts.forEach((p1, i) => {
+            const L = pts.length, p0 = pts[(i + L - 1) % L], p2 = pts[(i + 1) % L], p3 = pts[(i + 2) % L];
+            for (let k = 0; k < n; k++) { const t = k / n, f = j => .5 * (2 * p1[j] + (p2[j] - p0[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * t * t * t); s.push([f(0), f(1)]); }
+        }); return s;
+    };
+    const oval = (x, y, a, b, g = 0) => [...Array(24)].map((_, i) => { const t = i * Math.PI / 12, u = a * Math.cos(t), v = b * Math.sin(t); return [x + u * Math.cos(g) - v * Math.sin(g), y + u * Math.sin(g) + v * Math.cos(g)]; });
+    const haste = (x1, y1, r1, x2, y2, r2) => { // segmento de membro com pontas redondas
+        const a = Math.atan2(y2 - y1, x2 - x1), arco = (x, y, r, i) => [...Array(9)].map((_, k) => { const t = a + i + k * Math.PI / 8; return [x + r * Math.cos(t), y + r * Math.sin(t)]; });
+        return [...arco(x2, y2, r2, -Math.PI / 2), ...arco(x1, y1, r1, Math.PI / 2)];
+    };
+    const espelhar = (p, cx) => p.map(([x, y]) => [2 * cx - x, y]);
+    const metade = (cx, l) => macio([...l.map(([d, y]) => [cx + d, y]), ...[...l].reverse().map(([d, y]) => [cx - d, y])]);
+    const aoLongo = (x, y, x1, y1, x2, y2) => limitar(((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / ((x2 - x1) ** 2 + (y2 - y1) ** 2), 0, 1);
+
+    /* ---------- Nomes das regiões (l = 'D' ou 'E', lado da vítima) ---------- */
+    const fem = l => l === 'D' ? 'direita' : 'esquerda', mas = l => l === 'D' ? 'direito' : 'esquerdo';
+    const meio = (nome, dx, l, tol) => Math.abs(dx) <= tol ? nome : `${nome}, à ${fem(l)} da linha mediana`;
+    const terco = t => t < 1 / 3 ? 'terço proximal' : t < 2 / 3 ? 'terço médio' : 'terço distal';
+    const faixa = (y, a, b) => terco((y - a) / (b - a));
+    const regCabecaFrente = (x, y, l) => {
+        const dx = x - 80, a = Math.abs(dx), R = n => `Região ${n} ${fem(l)}`;
+        if (y < 62) return a < 38 ? meio('Região frontal', dx, l, 5) : R('temporal');
+        if (y < 76) return a < 8 ? 'Região glabelar' : a < 38 ? R('superciliar') : R('temporal');
+        if (y < 94) return a < 9 ? 'Região nasal' : a < 38 ? R('orbitária') : R('temporal');
+        if (y < 117) return a < 13 ? meio('Região nasal', dx, l, 4) : a < 42 ? R('zigomática (malar)') : R('masseterina');
+        if (y < 138) return a < 20 ? meio('Região labial', dx, l, 4) : a < 36 ? R('bucinadora (bochecha)') : R('masseterina');
+        return a < 16 ? meio('Região mentoniana', dx, l, 4) : R('mandibular');
+    };
+    const regCabecaTras = (x, y, l) => {
+        const dx = x - 80, a = Math.abs(dx), R = n => `Região ${n} ${fem(l)}`;
+        if (y < 56) return a < 5 ? 'Região parietal, linha mediana' : R('parietal');
+        if (y < 112) return a < 34 ? meio('Região occipital', dx, l, 5) : y < 88 ? R('temporal') : R('mastóidea');
+        return meio('Região cervical posterior (nuca)', dx, l, 6);
+    };
+    const regCabecaLado = (x, y, l) => {
+        const R = n => `Região ${n} ${fem(l)}`;
+        if (y < 62) return x > 112 ? R('frontal') : x > 52 ? R(y < 45 ? 'parietal' : 'temporal') : R(y < 50 ? 'parietal' : 'occipital');
+        if (y < 100) return x > 134 ? 'Região nasal' : x > 112 ? R('orbitária') : x > 90 ? R(y < 82 ? 'temporal' : 'zigomática (malar)') : x > 58 ? R(y < 80 ? 'temporal' : 'mastóidea') : R('occipital');
+        if (y < 125) return x > 137 ? (y < 110 ? 'Região nasal' : R('labial')) : x > 118 ? R('bucinadora (bochecha)') : x > 86 ? R('masseterina') : x > 58 ? R('mastóidea') : R('occipital');
+        if (x > 130) return R(y < 138 ? 'labial' : 'mentoniana'); if (x > 90) return R('mandibular');
+        return x < 58 ? 'Região cervical posterior (nuca)' : `Região cervical lateral ${fem(l)}`;
+    };
+    const regPescocoFrente = (x, y, l) => Math.abs(x - 80) < 14 ? meio('Região cervical anterior', x - 80, l, 5) : `Região cervical anterolateral ${fem(l)}`;
+    const regPescocoTras = (x, y, l) => Math.abs(x - 80) < 26 ? meio('Região cervical posterior (nuca)', x - 80, l, 6) : `Região cervical posterolateral ${fem(l)}`;
+    const regPescocoLado = (x, y, l) => x > 86 ? `Região cervical anterolateral ${fem(l)}` : x < 58 ? `Região cervical posterior (nuca), lado ${mas(l)}` : `Região cervical lateral ${fem(l)}`;
+    const regOrelha = (x, y, l) => `Orelha ${fem(l)}`;
+    const regTroncoFrente = (x, y, l) => {
+        const dx = x - 90, a = Math.abs(dx), R = n => `Região ${n} ${fem(l)}`;
+        if (y < 87) return a < 7 ? 'Fúrcula esternal' : R('clavicular');
+        if (y < 95) return a < 7 ? meio('Região esternal', dx, l, 3) : R('infraclavicular');
+        if (y < 122) return a < 7 ? meio('Região esternal', dx, l, 3) : a < 36 ? R('peitoral') : R('axilar');
+        if (y < 133) return a < 8 ? meio('Região esternal', dx, l, 3) : R('inframamária');
+        if (y < 152) return a < 14 ? meio('Epigástrio', dx, l, 3) : `Hipocôndrio ${mas(l)}`;
+        if (y < 174) return a < 14 ? meio('Região umbilical (mesogástrio)', dx, l, 3) : `Flanco ${mas(l)}`;
+        if (y < 194) return a < 14 ? meio('Hipogástrio', dx, l, 3) : `Fossa ilíaca ${fem(l)}`;
+        return a < 13 ? (y < 207 ? 'Região pubiana' : 'Região genital') : R('inguinal');
+    };
+    const regTroncoTras = (x, y, l) => {
+        const dx = x - 90, a = Math.abs(dx), R = n => `Região ${n} ${fem(l)}`;
+        if (y < 87) return a < 7 ? 'Região vertebral cervicotorácica' : R('supraescapular');
+        if (y < 122) return a < 7 ? 'Região vertebral torácica' : a < 14 ? R('interescapular') : a < 35 ? R('escapular') : R('axilar posterior');
+        if (y < 142) return a < 7 ? 'Região vertebral torácica' : R('infraescapular');
+        if (y < 172) return a < 7 ? 'Região vertebral lombar' : R('lombar');
+        if (y < 192 && a < 13) return meio('Região sacral', dx, l, 3);
+        return a < 3 ? 'Sulco interglúteo' : R('glútea');
+    };
+    const regTroncoLado = (x, y, l) => {
+        const R = n => `Região ${n} ${fem(l)}`;
+        if (y < 136) return x > 74 ? R(y < 90 ? 'infraclavicular' : 'peitoral') : x < 48 ? R(y < 118 ? 'escapular' : 'infraescapular') : `Região torácica lateral ${fem(l)}, ${y < 105 ? 'terço superior' : y < 121 ? 'terço médio' : 'terço inferior'}`;
+        if (y < 172) return x < 50 ? R('lombar') : x > 74 ? `Parede abdominal anterior, lado ${mas(l)}` : `Flanco ${mas(l)}`;
+        return x < 54 && y > 178 ? R('glútea') : x > 74 ? `Fossa ilíaca ${fem(l)}` : `Quadril ${mas(l)} (região trocantérica)`;
+    };
+    const regPerna = face => (x, y, l) => {
+        const lado = face === 'lateral', tras = face === 'posterior';
+        if (y < 218 && tras) return `Região glútea ${fem(l)}`; if (y < 212 && !lado) return `Região inguinal ${fem(l)}`;
+        if (y < 272) return `Coxa ${fem(l)}, face ${face}, ${faixa(y, 212, 272)}`;
+        if (y < 300) return tras ? `Região poplítea ${fem(l)}` : `Joelho ${mas(l)}, face ${face}`;
+        if (y < 358) return `Perna ${fem(l)}, face ${face}, ${faixa(y, 300, 358)}`;
+        if (y < 374) return `Tornozelo ${mas(l)}, face ${face}`;
+        return tras ? `Calcanhar ${mas(l)}` : lado ? `Pé ${mas(l)}, face lateral` : `Dorso do pé ${mas(l)}`;
+    };
+    const regBraco = face => (x, y, l) => {
+        if (y < 103) return `Região deltóidea ${fem(l)} (ombro)`;
+        if (y < 140) return `Braço ${mas(l)}, face ${face}, ${faixa(y, 103, 140)}`;
+        if (y < 153) return face === 'anterior' ? `Fossa cubital ${fem(l)}` : `Cotovelo ${mas(l)}, face posterior`;
+        if (y < 189) return `Antebraço ${mas(l)}, face ${face}, ${faixa(y, 153, 189)}`;
+        return `Punho ${mas(l)}, face ${face}`;
+    };
+
+    /* ---------- Contornos ---------- */
+    const face = { cabeca: metade(80, [[11, 9], [32, 16], [47, 35], [53, 62], [51, 92], [46, 120], [32, 146], [14, 160]]), pescoco: macio([[52, 128], [108, 128], [110, 165], [118, 184], [136, 197], [24, 197], [42, 184], [50, 165]]) };
+    const perfil = {
+        cabeca: macio([[80, 10], [112, 16], [133, 36], [140, 58], [139, 73], [147, 88], [155, 101], [145, 107], [144, 113], [148, 119], [143, 124], [146, 131], [140, 138], [142, 150], [133, 160], [112, 157], [92, 146], [76, 134], [52, 134], [30, 112], [20, 80], [26, 44], [48, 19]]),
+        pescoco: macio([[40, 112], [96, 130], [104, 150], [102, 176], [112, 197], [40, 197], [48, 172], [46, 140]])
+    };
+    const orelhaPerfil = oval(76, 92, 9, 15, -.15);
+    const palma = macio([[40, 92], [70, 86], [100, 92], [106, 118], [100, 146], [91, 166], [90, 188], [50, 188], [49, 166], [38, 146], [34, 118]]);
+    /* dedos na posição-base (polegar à direita): x1,y1 = raiz; x2,y2 = ponta */
+    const DEDOS = [['Polegar', 1, 92, 142, 11, 128, 92, 8], ['Dedo indicador', 2, 92, 100, 9, 99, 34, 7], ['Dedo médio', 3, 75, 97, 9, 76, 22, 7.2], ['Dedo anular', 4, 58, 99, 8.6, 54, 31, 6.8], ['Dedo mínimo', 5, 43, 104, 8, 33, 52, 6]];
+    const partesMao = face => [
+        ...DEDOS.map(([nome, n, x1, y1, r1, x2, y2, r2]) => ({
+            p: haste(x1, y1, r1, x2, y2, r2), so: (x, y) => aoLongo(x, y, x1, y1, x2, y2) > (n === 1 ? .32 : .16), reg(x, y, l) {
+                const t = aoLongo(x, y, x1, y1, x2, y2), q = n === 1 ? (t < .68 ? 'proximal' : 'distal') : t < .5 ? 'proximal' : t < .78 ? 'média' : 'distal';
+                return `${nome} ${mas(l)} (${n}º dedo), face ${face}, falange ${q}`;
+            }
+        })),
+        { p: palma, reg: (x, y, l) => y > 166 ? `Punho ${mas(l)}, face ${face === 'palmar' ? 'anterior' : 'posterior'}` : face === 'dorsal' ? `Dorso da mão ${fem(l)}` : y > 112 && x > 80 ? `Região tenar ${fem(l)}` : y > 112 && x < 56 ? `Região hipotenar ${fem(l)}` : `Palma da mão ${fem(l)}` }
+    ];
+    /* mão pequena, usada nas figuras de corpo: leva o punho (70,185) ao ponto dado, com giro g */
+    const maoPequena = (x, y, g, k, flip, nome) => partesMao('palmar').map(q => ({ p: q.p.map(([a, b]) => { const u = (flip ? 70 - a : a - 70) * k, v = (b - 185) * k; return [x + u * Math.cos(g) - v * Math.sin(g), y + u * Math.sin(g) + v * Math.cos(g)]; }), reg: nome }));
+    const levar = (partes, k, tx, ty) => partes.map(q => ({ p: q.p.map(([x, y]) => [x * k + tx, y * k + ty]), so: q.so && ((x, y) => q.so((x - tx) / k, (y - ty) / k)), reg: (x, y, l) => q.reg((x - tx) / k, (y - ty) / k, l) }));
+    const cabecaFrente = [{ p: face.cabeca, reg: regCabecaFrente }, { p: oval(135, 92, 7, 15, .15), reg: regOrelha }, { p: oval(25, 92, 7, 15, -.15), reg: regOrelha }, { p: face.pescoco, reg: regPescocoFrente }];
+    const cabecaTras = [{ p: face.cabeca, reg: regCabecaTras }, { p: oval(135, 92, 7, 15, .15), reg: regOrelha }, { p: oval(25, 92, 7, 15, -.15), reg: regOrelha }, { p: face.pescoco, reg: regPescocoTras }];
+    const cabecaLado = [{ p: orelhaPerfil, reg: regOrelha }, { p: perfil.cabeca, reg: regCabecaLado }, { p: perfil.pescoco, reg: regPescocoLado }];
+    const KC = .34, tronco = metade(90, [[15, 71], [32, 77], [42, 84], [43, 100], [38, 118], [34, 140], [31, 157], [33, 176], [37, 196], [36, 208], [20, 217], [6, 218]]);
+    const perna = macio([[121, 188], [127, 206], [127.5, 228], [124, 258], [118, 282], [120, 306], [117, 336], [109, 364], [113, 378], [117, 388], [108, 392], [97, 389], [99, 374], [100, 362], [99, 336], [97, 308], [99, 284], [95, 252], [91, 214], [104, 200]]);
+    const braco = macio([[122, 79], [134, 82], [142, 94], [145, 118], [149, 144], [155, 168], [159, 196], [150, 198], [143, 174], [136, 150], [131, 126], [126, 102]]);
+    const corpo = (cab, tr, faceMembro, nomeMao) => {
+        const dir = [{ p: braco, reg: regBraco(faceMembro) }, { p: perna, reg: regPerna(faceMembro) }];
+        return [[...levar(cab, KC, 90 - 80 * KC, 5), { p: tronco, reg: tr }, ...dir, ...dir.map(q => ({ ...q, p: espelhar(q.p, 90) })), ...maoPequena(154.5, 195, Math.PI - .16, .2, true, nomeMao), ...maoPequena(25.5, 195, Math.PI + .16, .2, false, nomeMao)]];
+    };
+    const T0 = 35;
+    const corpoLado = [[...levar(cabecaLado, KC, T0, 5),
+        { p: macio([[52, 66], [45, 76], [39, 92], [38, 114], [43, 142], [41, 165], [35, 184], [35, 202], [42, 216], [62, 221], [79, 214], [83, 194], [83, 170], [80, 146], [85, 120], [85, 102], [77, 82], [70, 68]]), reg: regTroncoLado },
+        { p: macio([[44, 198], [38, 214], [42, 238], [47, 264], [46, 290], [41, 312], [45, 340], [51, 364], [45, 378], [47, 391], [70, 391], [90, 391], [90, 384], [72, 374], [67, 360], [67, 336], [69, 306], [73, 288], [73, 268], [79, 238], [80.5, 214], [74, 198]]), reg: regPerna('lateral') }],
+    [
+        { p: haste(60, 93, 12.5, 102, 136, 8.5), reg(x, y, l) { const t = aoLongo(x, y, 60, 93, 102, 136); return t < .28 ? `Região deltóidea ${fem(l)} (ombro)` : t > .9 ? `Cotovelo ${mas(l)}, face lateral` : `Braço ${mas(l)}, face lateral, ${terco((t - .28) / .62)}`; } },
+        { p: haste(102, 136, 8.5, 146, 118, 5.5), reg(x, y, l) { const t = aoLongo(x, y, 102, 136, 146, 118); return t < .12 ? `Cotovelo ${mas(l)}, face lateral` : t > .9 ? `Punho ${mas(l)}, face lateral` : `Antebraço ${mas(l)}, face lateral, ${terco((t - .12) / .78)}`; } },
+        ...maoPequena(144, 119, Math.PI / 2 - .39, .2, true, (x, y, l) => `Mão ${fem(l)}, face dorsal`)]];
+
+    /* ---------- Traços internos, só para orientar ---------- */
+    const linha = (c, ...p) => { _pol(c, p, false); c.stroke(); }, curva = (c, x1, y1, x2, y2, x3, y3) => { c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo(x2, y2, x3, y3); c.stroke(); };
+    const detRosto = c => { [1, -1].forEach(s => { const X = d => 80 + s * d; curva(c, X(13), 72, X(23), 65, X(35), 72); curva(c, X(14), 84, X(23), 77, X(32), 84); curva(c, X(14), 84, X(23), 89, X(32), 84); _cir(c, X(23), 83, 2); c.stroke(); curva(c, X(4), 109, X(10), 113, X(11), 106); }); curva(c, 64, 129, 80, 125, 96, 129); curva(c, 64, 129, 80, 138, 96, 129); };
+    const detNuca = c => { curva(c, 42, 124, 80, 140, 118, 124); };
+    const detPerfil = c => { curva(c, 120, 72, 128, 67, 136, 71); curva(c, 124, 84, 129, 78, 135, 83); linha(c, [124, 84], [135, 84]); linha(c, [130, 124], [144, 122]); curva(c, 141, 106, 137, 103, 139, 99); curva(c, 72, 84, 82, 80, 80, 94); };
+    const emCabeca = (c, tx, f) => { c.save(); c.translate(tx, 5); c.scale(KC, KC); c.lineWidth /= KC; f(c); c.restore(); };
+    const detFrente = c => { emCabeca(c, 90 - 80 * KC, detRosto); [1, -1].forEach(s => { const X = d => 90 + s * d; linha(c, [X(5), 82], [X(34), 80]); curva(c, X(6), 118, X(22), 128, X(35), 112); curva(c, X(35), 192, X(22), 200, X(11), 212); curva(c, X(12), 280, X(18), 275, X(25), 280); curva(c, X(13), 294, X(18), 298, X(24), 294); }); _cir(c, 90, 163, 1.3); c.stroke(); };
+    const detCostas = c => { emCabeca(c, 90 - 80 * KC, detNuca); linha(c, [90, 80], [90, 178]); linha(c, [90, 186], [90, 214]); [1, -1].forEach(s => { const X = d => 90 + s * d; curva(c, X(13), 92, X(15), 112, X(24), 121); curva(c, X(24), 121, X(32), 112, X(31), 94); curva(c, X(3), 215, X(18), 223, X(33), 212); curva(c, X(11), 287, X(18), 291, X(26), 287); }); };
+    const detLado = c => { emCabeca(c, T0, detPerfil); curva(c, 41, 214, 50, 219, 58, 211); curva(c, 66, 280, 60, 288, 66, 296); _cir(c, 59, 368, 2.4); c.stroke(); };
+    const detPalma = c => { curva(c, 94, 108, 78, 118, 72, 160); curva(c, 100, 112, 70, 112, 42, 136); curva(c, 38, 118, 66, 112, 78, 98); linha(c, [52, 168], [89, 168]); dobras(c); };
+    const detDorso = c => { DEDOS.forEach(([, , x1, y1, , x2, y2, r2]) => { const g = Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2; _pol(c, oval(x2, y2 + 1, r2 * .6, r2 * .8, g)); c.stroke(); }); [[92, 104], [75, 100], [58, 103], [44, 108]].forEach(([x, y]) => curva(c, x - 6, y, x, y - 5, x + 6, y)); linha(c, [52, 168], [89, 168]); dobras(c); };
+    const dobras = c => DEDOS.forEach(([, n, x1, y1, , x2, y2, r2]) => { const g = Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2; (n === 1 ? [.68] : [.5, .78]).forEach(t => { const x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t, r = r2 * .75; linha(c, [x - r * Math.cos(g), y - r * Math.sin(g)], [x + r * Math.cos(g), y + r * Math.sin(g)]); }); });
+
+    /* ---------- As vistas ----------
+       letras: o que se escreve à esquerda e à direita da figura. esp: figura-base espelhada.
+       lado(x): lado da vítima no ponto x da figura-base. */
+    const FRENTE = cx => x => x < cx ? 'D' : 'E', TRAS = cx => x => x < cx ? 'E' : 'D', FIXO = l => () => l;
+    const VISTAS = {
+        frente: { aba: 'corpo', n: 'Frente', w: 180, h: 400, letras: ['D', 'E'], lado: FRENTE(90), camadas: corpo(cabecaFrente, regTroncoFrente, 'anterior', (x, y, l) => `Mão ${fem(l)}, face palmar`), det: detFrente },
+        costas: { aba: 'corpo', n: 'Costas', w: 180, h: 400, letras: ['E', 'D'], lado: TRAS(90), camadas: corpo(cabecaTras, regTroncoTras, 'posterior', (x, y, l) => `Mão ${fem(l)}, face dorsal`), det: detCostas },
+        lateral_d: { aba: 'laterais', n: 'Lateral direita', w: 180, h: 400, letras: ['D', ''], lado: FIXO('D'), camadas: corpoLado, det: detLado },
+        lateral_e: { aba: 'laterais', n: 'Lateral esquerda', w: 180, h: 400, letras: ['', 'E'], lado: FIXO('E'), esp: true, camadas: corpoLado, det: detLado },
+        cabeca_frente: { aba: 'cabeca', n: 'Cabeça, frente', w: 170, h: 200, dx: 5, letras: ['D', 'E'], lado: FRENTE(80), camadas: [cabecaFrente], det: detRosto },
+        cabeca_costas: { aba: 'cabeca', n: 'Cabeça, atrás', w: 170, h: 200, dx: 5, letras: ['E', 'D'], lado: TRAS(80), camadas: [cabecaTras], det: detNuca },
+        cabeca_d: { aba: 'cabeca', n: 'Cabeça, lado direito', w: 170, h: 200, letras: ['D', ''], lado: FIXO('D'), camadas: [cabecaLado.slice(1), cabecaLado.slice(0, 1)], det: detPerfil },
+        cabeca_e: { aba: 'cabeca', n: 'Cabeça, lado esquerdo', w: 170, h: 200, letras: ['', 'E'], lado: FIXO('E'), esp: true, camadas: [cabecaLado.slice(1), cabecaLado.slice(0, 1)], det: detPerfil },
+        palma_d: { aba: 'maos', n: 'Palma direita', w: 160, h: 200, dx: 5, letras: ['D', ''], lado: FIXO('D'), camadas: [partesMao('palmar')], det: detPalma },
+        palma_e: { aba: 'maos', n: 'Palma esquerda', w: 160, h: 200, dx: 5, letras: ['', 'E'], lado: FIXO('E'), esp: true, camadas: [partesMao('palmar')], det: detPalma },
+        dorso_d: { aba: 'maos', n: 'Dorso direito', w: 160, h: 200, dx: 5, letras: ['D', ''], lado: FIXO('D'), esp: true, camadas: [partesMao('dorsal')], det: detDorso },
+        dorso_e: { aba: 'maos', n: 'Dorso esquerdo', w: 160, h: 200, dx: 5, letras: ['', 'E'], lado: FIXO('E'), camadas: [partesMao('dorsal')], det: detDorso }
+    };
+    const ABAS = [['corpo', 'Corpo', 'frente e costas'], ['laterais', 'Laterais', 'direita e esquerda'], ['cabeca', 'Cabeça', 'em detalhe'], ['maos', 'Mãos', 'palma e dorso']];
+    const vistasDe = aba => Object.keys(VISTAS).filter(k => VISTAS[k].aba === aba);
+
+    /* ---------- Ponto tocado -> região ---------- */
+    const dentro = (p, x, y) => { let d = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) d = !d; return d; };
+    const paraBase = (v, x, y) => [(v.esp ? v.w - x : x) - (v.dx || 0), y], daBase = (v, x, y) => [v.esp ? v.w - x - (v.dx || 0) : x + (v.dx || 0), y];
+    /* fx, fy em fração da figura. Devolve {x, y, regiao} ou null se o toque foi fora do corpo (tol = folga, em unidades da figura) */
+    function sugerir(vista, fx, fy, tol = 0) {
+        const v = VISTAS[vista]; if (!v) return null;
+        let [x, y] = paraBase(v, fx * v.w, fy * v.h); const partes = [...v.camadas].reverse().flat();
+        const achar = () => partes.find(q => dentro(q.p, x, y) && (!q.so || q.so(x, y))) || partes.find(q => dentro(q.p, x, y));
+        let q = achar();
+        if (!q) { // perto da borda: encosta no contorno
+            let m = tol, alvo = null; partes.forEach(k => k.p.forEach((a, i) => { const b = k.p[(i + 1) % k.p.length], t = aoLongo(x, y, a[0], a[1], b[0], b[1]) || 0, px = a[0] + (b[0] - a[0]) * t, py = a[1] + (b[1] - a[1]) * t, d = Math.hypot(px - x, py - y); if (d < m) { m = d; alvo = [px, py, k]; } }));
+            if (!alvo) return null; [x, y, q] = alvo;
+        }
+        const [ux, uy] = daBase(v, x, y);
+        return { x: +(ux / v.w).toFixed(4), y: +(uy / v.h).toFixed(4), regiao: q.reg(x, y, v.lado(x)) };
+    }
+
+    /* ================= Desenho ================= */
+    const TIT = 26, VAO = 10;
+    function dispor(vistas, colunas) { // posição de cada figura na folha
+        const w = Math.max(...vistas.map(k => VISTAS[k].w)) + VAO, h = Math.max(...vistas.map(k => VISTAS[k].h)) + TIT + VAO;
+        return { itens: vistas.map((k, i) => ({ k, x: (i % colunas) * w + (w - VISTAS[k].w) / 2, y: Math.floor(i / colunas) * h + TIT })), w: colunas * w, h: Math.ceil(vistas.length / colunas) * h };
+    }
+    function desenharFigura(c, k, x0, y0) {
+        const v = VISTAS[k], e = v.h > 300 ? 1.5 : 1.1; c.save(); c.translate(x0, y0);
+        c.save(); if (v.esp) { c.translate(v.w, 0); c.scale(-1, 1); } c.translate(v.dx || 0, 0); c.lineJoin = c.lineCap = 'round';
+        v.camadas.forEach(ps => { c.strokeStyle = '#5c6670'; c.lineWidth = e * 2; ps.forEach(q => { _pol(c, q.p); c.stroke(); }); c.fillStyle = '#eef0f2'; ps.forEach(q => { _pol(c, q.p); c.fill(); }); });
+        c.strokeStyle = '#a3acb5'; c.lineWidth = e * .75; v.det(c); c.restore();
+        _tx(c, v.n, v.w / 2, -12, 11, '#343a40'); v.letras.forEach((l, i) => { if (l) _tx(c, l, i ? v.w - 13 : 13, 14, 19, '#0b5ed7'); });
+        c.restore();
+    }
+    const TL = l => TIPOS_LESAO[l.tipo] || { n: l.tipo || 'Tipo não informado', cor: '#212529', m: TIPOS_LESAO.punctoria.m };
+    function desenharMarca(c, l, x, y, R) { const t = TL(l); c.save(); c.translate(x, y); c.rotate(l.r || 0); c.fillStyle = c.strokeStyle = t.cor; c.lineCap = c.lineJoin = 'round'; t.m(c, R, l.orificio); c.restore(); }
+    const siglaPar = l => l.par && l.orificio ? (l.orificio === 'entrada' ? 'E' : 'S') + l.par : '';
+    const rotulo = l => l.n + (siglaPar(l) ? ` (${siglaPar(l)})` : '');
+    /* Marcas com número ao lado; o número procura um lugar que não cubra outra marca nem outro número */
+    function desenharLesoes(c, pts, R, fs) { // pts: [{l, x, y}]
+        pts.forEach(p => desenharMarca(c, p.l, p.x, p.y, R));
+        const caixas = pts.map(p => [p.x - R, p.y - R, p.x + R, p.y + R]); c.font = `bold ${fs}px Arial, sans-serif`;
+        pts.forEach(p => {
+            const t = rotulo(p.l), w = c.measureText(t).width + fs * .5, h = fs * 1.15; let melhor = null;
+            [1, 1.9, 3, 4.2].forEach((d, i) => [-45, 0, 45, 180, -135, 135, -90, 90].forEach((g, j) => {
+                const a = g * Math.PI / 180, x = p.x + Math.cos(a) * (R * 1.1 * d + w / 2), y = p.y + Math.sin(a) * (R * 1.1 * d + h / 2);
+                let custo = (i * 8 + j) * .004 * w * h; caixas.forEach(b => { custo += Math.max(0, Math.min(x + w / 2, b[2]) - Math.max(x - w / 2, b[0])) * Math.max(0, Math.min(y + h / 2, b[3]) - Math.max(y - h / 2, b[1])); });
+                if (!melhor || custo < melhor.custo) melhor = { x, y, custo, i };
+            }));
+            const { x, y, i } = melhor; caixas.push([x - w / 2, y - h / 2, x + w / 2, y + h / 2]);
+            if (i) { c.strokeStyle = TL(p.l).cor; c.lineWidth = fs * .08; linha(c, [p.x, p.y], [x, y]); }
+            _ret(c, x - w / 2, y - h / 2, w, h, fs * .25); c.lineWidth = fs * .09; _fs(c, 'rgba(255,255,255,.94)', TL(p.l).cor); _tx(c, t, x, y + fs * .05, fs, '#000');
+        });
+    }
+
+    /* ================= Editor ================= */
+    let lesoes = [], cv, c, aba = 'corpo', ferr = 'sel', sel = null, vis = { x: 0, y: 0, z: 1 }, folha = null, tam = '', pronto = false;
+    let desf = [], refaz = [], atual = '[]', aoMudar = () => { }, aoFechar = () => { }, gesto = null, pinca = null, quadro = 0; const dedos = new Map();
+    const aberto = () => !$('#lesoes-editor').classList.contains('hidden');
+    const selecionada = () => lesoes.find(l => l.id === sel) || null;
+    const noMundo = l => { const i = folha.itens.find(q => q.k === l.vista), v = VISTAS[l.vista]; return i && { l, x: i.x + l.x * v.w, y: i.y + l.y * v.h }; };
+    const visiveis = () => lesoes.map(noMundo).filter(Boolean);
+    const redesenhar = () => { if (!quadro) quadro = requestAnimationFrame(() => { quadro = 0; pintar(); }); };
+    function pintar() {
+        if (!cv || !aberto()) return; const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+        if (tam !== W + 'x' + H + aba) { tam = W + 'x' + H + aba; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); enquadrar(); }
+        c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.save(); c.translate(vis.x, vis.y); c.scale(vis.z, vis.z);
+        folha.itens.forEach(i => desenharFigura(c, i.k, i.x, i.y));
+        const pts = visiveis(), g = gesto && gesto.modo === 'mover' && gesto.andou ? pts.find(p => p.l.id === gesto.id) : null; if (g) { g.x += gesto.dx; g.y += gesto.dy; }
+        const s = pts.find(p => p.l.id === sel); if (s) { _cir(c, s.x, s.y, 16 / vis.z); c.fillStyle = 'rgba(13,110,253,.15)'; c.fill(); c.strokeStyle = '#0d6efd'; c.lineWidth = 2 / vis.z; c.stroke(); }
+        desenharLesoes(c, pts, 8 / vis.z, 12 / vis.z); c.restore();
+    }
+    function enquadrar() {
+        const W = cv.clientWidth, H = cv.clientHeight, vs = vistasDe(aba); folha = dispor(vs, vs.length > 2 && W < H * 1.25 ? 2 : vs.length);
+        const z = Math.min((W - 8) / folha.w, (H - 8) / folha.h); vis = { z, x: (W - folha.w * z) / 2, y: (H - folha.h * z) / 2 }; redesenhar();
+    }
+    const mundo = (sx, sy) => ({ x: (sx - vis.x) / vis.z, y: (sy - vis.y) / vis.z });
+    function zoom(f, sx = cv.clientWidth / 2, sy = cv.clientHeight / 2) { const m = mundo(sx, sy), z = limitar(vis.z * f, .3, 14); vis = { z, x: sx - m.x * z, y: sy - m.y * z }; redesenhar(); }
+    function naFigura(p) { // ponto da folha -> {vista, x, y, regiao}
+        const i = folha.itens.find(q => { const v = VISTAS[q.k]; return p.x >= q.x - VAO / 2 && p.x <= q.x + v.w + VAO / 2 && p.y >= q.y - 8 && p.y <= q.y + v.h + 8; }); if (!i) return null;
+        const v = VISTAS[i.k], s = sugerir(i.k, (p.x - i.x) / v.w, (p.y - i.y) / v.h, Math.min(14 / vis.z, 12)); return s && { vista: i.k, ...s };
+    }
+
+    /* ---------- Histórico ---------- */
+    function registrar() { const f = JSON.stringify(lesoes); if (f !== atual) { desf.push(atual); if (desf.length > 80) desf.shift(); refaz = []; atual = f; aoMudar(clonar(lesoes)); } atualizar(); }
+    function voltarPara(f) { atual = f; lesoes = JSON.parse(f); if (!selecionada()) sel = null; aoMudar(clonar(lesoes)); atualizar(); }
+    function desfazer() { if (!gesto && desf.length) { refaz.push(atual); voltarPara(desf.pop()); } }
+    function refazer() { if (!gesto && refaz.length) { desf.push(atual); voltarPara(refaz.pop()); } }
+
+    /* ---------- Gestos ---------- */
+    const pos = e => { const r = cv.getBoundingClientRect(); return { sx: e.clientX - r.left, sy: e.clientY - r.top }; };
+    function baixar(e) {
+        if (e.pointerType === 'mouse' && e.button !== 0) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* ponteiro já solto */ }
+        const s = pos(e); dedos.set(e.pointerId, s);
+        if (dedos.size === 2) { gesto = null; const [a, b] = [...dedos.values()]; pinca = { d: Math.hypot(a.sx - b.sx, a.sy - b.sy) || 1, z: vis.z, m: mundo((a.sx + b.sx) / 2, (a.sy + b.sy) / 2) }; return redesenhar(); }
+        if (dedos.size > 2) return;
+        const p = mundo(s.sx, s.sy), folga = (ferr === 'sel' ? 24 : 11) / vis.z; // marcando: folga menor, para caber lesão vizinha
+        const q = visiveis().map(k => ({ ...k, d: Math.hypot(k.x - p.x, k.y - p.y) })).filter(k => k.d < folga).sort((a, b) => a.d - b.d)[0];
+        gesto = q ? { modo: 'mover', id: q.l.id, s, x: q.x, y: q.y, dx: 0, dy: 0 } : { modo: 'vista', s, vis: { ...vis } };
+        if (q) { sel = q.l.id; atualizar(); }
+    }
+    function mover(e) {
+        if (!dedos.has(e.pointerId)) return; e.preventDefault(); const s = pos(e); dedos.set(e.pointerId, s);
+        if (pinca && dedos.size >= 2) { const [a, b] = [...dedos.values()], z = limitar(pinca.z * Math.hypot(a.sx - b.sx, a.sy - b.sy) / pinca.d, .3, 14); vis = { z, x: (a.sx + b.sx) / 2 - pinca.m.x * z, y: (a.sy + b.sy) / 2 - pinca.m.y * z }; return redesenhar(); }
+        if (!gesto) return; const dx = s.sx - gesto.s.sx, dy = s.sy - gesto.s.sy; if (!gesto.andou && Math.hypot(dx, dy) < 6) return; gesto.andou = true;
+        if (gesto.modo === 'mover') { gesto.dx = dx / vis.z; gesto.dy = dy / vis.z; } else { vis.x = gesto.vis.x + dx; vis.y = gesto.vis.y + dy; } redesenhar();
+    }
+    async function soltar(e) {
+        if (!dedos.has(e.pointerId)) return; dedos.delete(e.pointerId);
+        if (pinca) { if (dedos.size < 2) pinca = null; dedos.clear(); return; }
+        const g = gesto; gesto = null; if (!g || e.type === 'pointercancel') return redesenhar();
+        if (g.modo === 'mover') { if (g.andou) await posicionar(g.id, naFigura({ x: g.x + g.dx, y: g.y + g.dy })); return redesenhar(); }
+        if (g.andou) return;
+        if (ferr === 'sel') { sel = null; return atualizar(); }
+        const p = naFigura(mundo(g.s.sx, g.s.sy)); if (!p) return aviso('Toque sobre a figura para marcar a lesão.');
+        const l = { id: novoUUID(), n: lesoes.reduce((m, q) => Math.max(m, +q.n || 0), 0) + 1, vista: p.vista, x: p.x, y: p.y, r: 0, tipo: ferr, orificio: '', par: null, regiao: p.regiao, regiao_auto: p.regiao, comp: '', larg: '', medicao: 'nao', obs: '' };
+        lesoes.push(l); sel = l.id; registrar(); await editar(true);
+    }
+    /* Move a lesão. A região digitada pelo perito só muda se ele aceitar. */
+    async function posicionar(id, p) {
+        const l = lesoes.find(q => q.id === id); if (!l) return;
+        if (!p) return aviso('A lesão precisa ficar sobre a figura. Ela voltou para onde estava.');
+        const digitada = l.regiao && l.regiao !== l.regiao_auto, mudou = p.regiao !== l.regiao_auto;
+        Object.assign(l, { vista: p.vista, x: p.x, y: p.y, regiao_auto: p.regiao }); if (!digitada) l.regiao = p.regiao; registrar();
+        if (digitada && mudou && l.regiao !== p.regiao) {
+            const r = await dialogo({ titulo: `Lesão ${l.n}: região`, texto: `A região foi escrita por você e não foi alterada:\n${l.regiao}\n\nSugestão para o novo ponto:\n${p.regiao}`, botoes: [{ t: 'Usar a sugestão', v: 'usar' }, { t: 'Manter a minha', v: 'manter', cls: 'btn-primary' }] });
+            const q = lesoes.find(k => k.id === id); if (r.acao === 'usar' && q) { q.regiao = p.regiao; registrar(); }
+        }
+    }
+
+    /* ---------- Edição ---------- */
+    const parceira = l => l.par ? lesoes.find(q => q !== l && q.par === l.par) || null : null;
+    function desligar(l) { const p = parceira(l); if (p) p.par = null; l.par = null; return !!p; }
+    const cm = t => { // "3,5" | "3.5 cm" | "35 mm" -> "3,5"; '' se vazio; null se não entender
+        const s = String(t || '').trim().toLowerCase(); if (!s) return ''; const m = s.match(/^(\d+(?:[.,]\d+)?)\s*(cm|mm)?$/); if (!m) return null;
+        const n = parseFloat(m[1].replace(',', '.')) / (m[2] === 'mm' ? 10 : 1); return n > 0 ? String(+n.toFixed(2)).replace('.', ',') : null;
+    };
+    async function editar(nova) {
+        const l = selecionada(); if (!l) return; let erro = '', v = { tipo: l.tipo, orificio: l.orificio, par: (parceira(l) || {}).id || '', regiao: l.regiao, comp: l.comp, larg: l.larg, medicao: l.medicao || '', obs: l.obs }, comp, larg;
+        for (; ;) {
+            const r = await dialogo({
+                titulo: `Lesão ${l.n}`, texto: erro, foco: false,
+                campos: [{ id: 'tipo', rot: 'Tipo', tipo: 'select', valor: v.tipo, op: [...(TIPOS_LESAO[l.tipo] ? [] : [[l.tipo, TL(l).n]]), ...Object.entries(TIPOS_LESAO).map(([k, t]) => [k, t.n])] },
+                { id: 'orificio', rot: 'Orifício', tipo: 'select', valor: v.orificio, op: [['', 'Não definido'], ['entrada', 'Entrada'], ['saida', 'Saída']] },
+                { id: 'par', rot: 'Ligar em par com', tipo: 'select', valor: '', op: [['', 'Sem par']] },
+                { id: 'regiao', rot: 'Região (direita e esquerda da vítima)', valor: v.regiao, dica: 'Em branco: usa a sugestão' },
+                { id: 'comp', rot: 'Comprimento ou diâmetro, em cm (opcional)', valor: v.comp, modo: 'decimal', dica: 'Ex.: 3,5' }, { id: 'larg', rot: 'Largura, em cm (opcional)', valor: v.larg, modo: 'decimal', dica: 'Ex.: 0,8' },
+                { id: 'medicao', rot: 'Situação da medida', tipo: 'select', valor: v.medicao, op: [...(v.medicao ? [] : [['', 'Não informada']]), ['nao', 'Não medida'], ['medida', 'Medida'], ['estimada', 'Estimada']] },
+                { id: 'obs', rot: 'Observação', tipo: 'textarea', valor: v.obs }],
+                botoes: [{ t: nova ? 'Preencher depois' : 'Cancelar', v: 'cancelar', cls: 'btn-outline-secondary' }, { t: 'Aplicar', v: 'ok', cls: 'btn-primary' }],
+                montar(el) {
+                    el.parentNode.classList.add('dialogo-longo'); const caixa = k => $('#dlg-' + k).closest('.mb-2'), ver = () => {
+                        const pj = $('#dlg-tipo').value === 'perfurocontusa', o = $('#dlg-orificio').value, quer = o === 'entrada' ? 'saida' : 'entrada', guarda = $('#dlg-par').value || v.par;
+                        const op = pj && o ? lesoes.filter(q => q !== l && q.tipo === 'perfurocontusa' && q.orificio === quer && (!q.par || q === parceira(l))) : [];
+                        $('#dlg-par').innerHTML = '<option value="">' + (op.length ? 'Sem par' : `Nenhuma lesão de ${quer === 'saida' ? 'saída' : 'entrada'} disponível`) + '</option>' + op.map(q => `<option value="${esc(q.id)}" ${q.id === guarda ? 'selected' : ''}>${esc(`Lesão ${q.n} - ${q.regiao}`)}</option>`).join('');
+                        caixa('orificio').classList.toggle('hidden', !pj); caixa('par').classList.toggle('hidden', !pj || !o);
+                    };
+                    ver(); $('#dlg-tipo').addEventListener('change', ver); $('#dlg-orificio').addEventListener('change', ver);
+                }
+            });
+            if (r.acao !== 'ok' || !lesoes.includes(l)) return; v = r.valores; comp = cm(v.comp); larg = cm(v.larg);
+            if (comp !== null && larg !== null) break; erro = 'Confira as dimensões: use só o número, em centímetros. Ex.: 3,5';
+        }
+        const pj = v.tipo === 'perfurocontusa', tinha = parceira(l), par = pj && v.orificio ? lesoes.find(q => q.id === v.par) || null : null; let msg = '';
+        Object.assign(l, { tipo: v.tipo, orificio: pj ? v.orificio : '', regiao: v.regiao || l.regiao_auto, comp, larg, obs: v.obs });
+        if (par !== tinha) { desligar(l); if (par) { l.par = par.par = lesoes.reduce((m, q) => Math.max(m, q.par || 0), 0) + 1; } else if (tinha) msg = `A lesão ${l.n} não está mais ligada à lesão ${tinha.n}.`; }
+        if (comp || larg) {
+            l.medicao = v.medicao;
+            if (!['medida', 'estimada'].includes(v.medicao)) { // há valor, mas consta "não medida": pergunta em vez de supor
+                const r = await dialogo({ titulo: 'As dimensões foram medidas ou estimadas?', botoes: [{ t: 'Estimadas', v: 'estimada' }, { t: 'Medidas', v: 'medida' }] }); l.medicao = r.acao === 'cancelar' ? '' : r.acao;
+            }
+        } else { if (v.medicao && v.medicao !== 'nao') msg = 'Sem dimensões preenchidas: a lesão ficou como "não medida".'; l.medicao = 'nao'; }
+        if (lesoes.includes(l)) registrar(); if (msg) aviso(msg);
+    }
+    function excluir() { const l = selecionada(); if (!l) return; const p = parceira(l); desligar(l); lesoes = lesoes.filter(q => q !== l); sel = null; registrar(); aviso(`Lesão ${l.n} apagada.` + (p ? ` A lesão ${p.n} ficou sem par.` : '') + ' Para voltar atrás, use Desfazer.'); }
+    function telaLista() {
+        const ord = ordenadas(lesoes);
+        dialogo({
+            titulo: `Lesões marcadas (${ord.length})`, texto: ord.length ? 'Toque em uma lesão para ir até ela.' : 'Nenhuma lesão marcada.', botoes: [{ t: 'Fechar', v: 'cancelar', cls: 'btn-outline-secondary' }], montar(el, fechar) {
+                el.innerHTML = ord.map(l => `<button type="button" class="ls-item" data-id="${esc(l.id)}"><strong>${esc(rotulo(l))}</strong><span>${esc(nomeTipo(l))}<br><small>${esc(l.regiao || '')}</small></span></button>`).join('');
+                el.addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; fechar('ok'); const l = lesoes.find(q => q.id === b.dataset.id); if (l && VISTAS[l.vista]) trocarAba(VISTAS[l.vista].aba); if (l) { sel = l.id; escolher('sel', true); } });
+            }
+        });
+    }
+    async function menu() {
+        const r = await dialogo({ titulo: 'Mais opções', botoes: [{ t: 'Renumerar em sequência', v: 'renumerar' }, { t: 'Apagar todas as lesões', v: 'limpar', cls: 'btn-outline-danger' }, { t: 'Fechar', v: 'cancelar', cls: 'btn-outline-secondary' }] });
+        if (r.acao === 'renumerar' && await confirmar('Renumerar as lesões?', 'Os números passam a seguir a sequência 1, 2, 3, sem falhas. Fotos e anotações feitas com os números atuais podem deixar de conferir.', 'Renumerar', 'btn-primary')) { ordenadas(lesoes).forEach((l, i) => { l.n = i + 1; }); registrar(); }
+        if (r.acao === 'limpar' && await confirmar('Apagar todas as lesões desta vítima?', 'Dá para voltar atrás em Desfazer enquanto este croqui estiver aberto.', 'Apagar')) { lesoes = []; sel = null; registrar(); }
+    }
+    function acao(a) {
+        if (a === 'concluir') return fechar(); if (a === 'desfazer') return desfazer(); if (a === 'refazer') return refazer(); if (a === 'lista') return telaLista(); if (a === 'menu') return menu();
+        if (a === 'mais-zoom') return zoom(1.35); if (a === 'menos-zoom') return zoom(1 / 1.35); if (a === 'enquadrar') return enquadrar();
+        if (a === 'editar') return editar(); if (a === 'excluir') return excluir();
+        if (a === 'girar') { const l = selecionada(); if (l) { l.r = +(((l.r || 0) + Math.PI / 4) % (2 * Math.PI)).toFixed(4); registrar(); } }
+    }
+    function trocarAba(k) { if (k === aba) return; aba = k; sel = null; gesto = pinca = null; dedos.clear(); enquadrar(); atualizar(); }
+    function escolher(t, manter) { ferr = t; if (!manter) sel = null; atualizar(); }
+    function atualizar() {
+        const l = selecionada(), ed = '#lesoes-editor ';
+        $('#ls-abas').innerHTML = ABAS.map(([k, n]) => { const q = lesoes.filter(x => VISTAS[x.vista] && VISTAS[x.vista].aba === k).length; return `<button type="button" data-aba="${k}" class="${k === aba ? 'ativo' : ''}">${n}${q ? ` (${q})` : ''}</button>`; }).join('');
+        $$(ed + '[data-t]').forEach(b => b.classList.toggle('ativo', b.dataset.t === ferr)); $$('#ls-sel button').forEach(b => { b.disabled = !l; }); // a barra fica sempre no lugar: se sumisse, a figura mudaria de tamanho durante o toque
+        $(ed + '[data-ls=desfazer]').disabled = !desf.length; $(ed + '[data-ls=refazer]').disabled = !refaz.length;
+        $('#ls-dica').textContent = l ? `${rotulo(l)} - ${nomeTipo(l)}: ${l.regiao}` : ferr === 'sel' ? 'Escolha abaixo o tipo de lesão e toque na figura. D e E são os lados da vítima.' : `${TIPOS_LESAO[ferr].n}: toque onde está a lesão. Dois dedos: zoom.`;
+        redesenhar();
+    }
+    function preparar() {
+        if (pronto) return; pronto = true; cv = $('#ls-tela'); c = cv.getContext('2d'); $('#ls-nota').textContent = NOTA_LESOES + ' ' + NOTA_NECRO;
+        $('#ls-ferr').innerHTML = '<button type="button" data-t="sel">Selecionar</button>' + Object.entries(TIPOS_LESAO).map(([k, t]) => `<button type="button" data-t="${k}"><canvas width="48" height="48"></canvas>${esc(t.n)}</button>`).join('');
+        $$('#ls-ferr canvas').forEach(k => { const x = k.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 48, 48); desenharMarca(x, { tipo: k.parentNode.dataset.t }, 24, 24, 16); });
+        $('#lesoes-editor').addEventListener('click', e => { const t = e.target.closest('[data-t]'), a = e.target.closest('[data-ls]'), b = e.target.closest('[data-aba]'); if (t) escolher(t.dataset.t); else if (a) acao(a.dataset.ls); else if (b) trocarAba(b.dataset.aba); });
+        cv.addEventListener('pointerdown', baixar); cv.addEventListener('pointermove', mover); cv.addEventListener('pointerup', soltar); cv.addEventListener('pointercancel', soltar);
+        ['touchstart', 'touchend'].forEach(t => cv.addEventListener(t, e => e.preventDefault(), { passive: false })); // evita o clique "fantasma" que fecharia o diálogo aberto pelo toque
+        cv.addEventListener('wheel', e => { e.preventDefault(); const s = pos(e); zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, s.sx, s.sy); }, { passive: false });
+        cv.addEventListener('dblclick', () => { if (ferr === 'sel') editar(); });
+        document.addEventListener('keydown', e => {
+            if (!aberto() || dialogoAberto) return;
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? refazer() : desfazer(); }
+            else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); excluir(); }
+        });
+        new ResizeObserver(redesenhar).observe(cv);
+    }
+    function abrir(lista, titulo, { mudou, fechou }) {
+        preparar(); lesoes = clonar(lista); atual = JSON.stringify(lesoes); desf = []; refaz = []; dedos.clear(); gesto = pinca = null; sel = null; aba = 'corpo'; ferr = 'sel'; tam = '';
+        aoMudar = mudou; aoFechar = fechou; $('#ls-titulo').textContent = titulo; $('#lesoes-editor').classList.remove('hidden'); document.body.classList.add('sem-rolagem'); $('#ls-ferr').scrollLeft = 0; enquadrar(); atualizar(); pintar();
+    }
+    function fechar() { gesto = pinca = null; dedos.clear(); $('#lesoes-editor').classList.add('hidden'); document.body.classList.remove('sem-rolagem'); aoFechar(); }
+
+    /* ================= Relatório ================= */
+    const ordenadas = l => [...l].sort((a, b) => (+a.n || 0) - (+b.n || 0));
+    const nomeTipo = l => TL(l).n + (l.tipo === 'perfurocontusa' ? `, ${l.orificio === 'entrada' ? 'entrada' : l.orificio === 'saida' ? 'saída' : 'orifício não definido'}` : '');
+    function dimensoes(l) {
+        if (!l.comp && !l.larg) return 'Não medida';
+        return (l.comp && l.larg ? `${l.comp} x ${l.larg} cm` : l.comp ? `${l.comp} cm` : `Largura: ${l.larg} cm`) + ` (${{ medida: 'medida', estimada: 'estimada' }[l.medicao] || 'não informado se medida ou estimada'})`;
+    }
+    /* Uma imagem por aba, só com as vistas que têm lesão */
+    function imagens(lista) {
+        return ABAS.map(([k, nome]) => {
+            const vs = vistasDe(k).filter(v => lista.some(l => l.vista === v)); if (!vs.length) return null;
+            const P = 11, alta = VISTAS[vs[0]].h > 300; // P: pixels por mm no papel, para o texto sair sempre no mesmo tamanho
+            const f = dispor(vs, vs.length), K = Math.min((alta ? 108 : 62) * P / f.h, 170 * P / f.w), W = Math.round(Math.max(f.w * K, 120 * P)), fs = 2.7 * P, H = Math.round(f.h * K), cvs = document.createElement('canvas'), x = cvs.getContext('2d');
+            const aqui = ordenadas(lista.filter(l => vs.includes(l.vista))), notas = []; x.font = `${fs}px Arial, sans-serif`;
+            let ln = ''; `${NOTA_LESOES} Marcas ilustrativas, sem escala. D e E: lados direito e esquerdo da vítima.`.split(' ').forEach(p => { if (ln && x.measureText(ln + ' ' + p).width > W - 2 * fs) { notas.push(ln); ln = p; } else ln = ln ? ln + ' ' + p : p; }); notas.push(ln);
+            const leg = [], vistos = new Set(); let lx = fs, ly = 0; // legenda das marcas usadas
+            aqui.forEach(l => { const id = l.tipo + '|' + l.orificio; if (vistos.has(id)) return; vistos.add(id); const w = fs * 2 + x.measureText(nomeTipo(l)).width + fs; if (lx > fs && lx + w > W) { lx = fs; ly++; } leg.push({ l, x: lx, y: ly }); lx += w; });
+            const hl = (ly + 1) * fs * 1.6; cvs.width = W; cvs.height = Math.round(H + hl + notas.length * fs * 1.3 + fs * .8);
+            x.fillStyle = '#fff'; x.fillRect(0, 0, W, cvs.height); x.save(); x.translate((W - f.w * K) / 2, 0); x.scale(K, K); f.itens.forEach(i => desenharFigura(x, i.k, i.x, i.y));
+            desenharLesoes(x, aqui.map(l => { const i = f.itens.find(q => q.k === l.vista), v = VISTAS[l.vista]; return { l, x: i.x + l.x * v.w, y: i.y + l.y * v.h }; }), 1.7 * P / K, 2.6 * P / K); x.restore();
+            x.textBaseline = 'middle'; x.textAlign = 'left'; leg.forEach(q => { const y = H + q.y * fs * 1.6 + fs * .8; desenharMarca(x, { ...q.l, r: 0 }, q.x + fs * .7, y, fs * .5); x.fillStyle = '#000'; x.font = `${fs}px Arial, sans-serif`; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(nomeTipo(q.l), q.x + fs * 1.6, y); });
+            x.fillStyle = '#444'; x.textBaseline = 'top'; notas.forEach((t, i) => x.fillText(t, fs, H + hl + fs * .2 + i * fs * 1.3));
+            return { img: { src: cvs.toDataURL('image/png'), w: cvs.width, h: cvs.height }, max: cvs.height / P, leg: `${nome}: ${vs.map(v => VISTAS[v].n.replace(/^Cabeça, /, '').toLowerCase()).join(', ')}` };
+        }).filter(Boolean);
+    }
+    function tabela(lista) {
+        return {
+            cab: ['Nº', 'Tipo', 'Região', 'Dimensões', 'Observação'], larg: [11, 42, 47, 32, 38],
+            linhas: ordenadas(lista).map(l => { const p = l.par ? lista.find(q => q !== l && q.par === l.par) : null; return [String(l.n), nomeTipo(l) + (p ? `. Par ${[l, p].map(siglaPar).sort().join('-')} (com a lesão ${p.n})` : ''), l.regiao || 'Não informada', dimensoes(l), l.obs || '-']; })
+        };
+    }
+    /* Blocos do PDF e do Word para uma vítima */
+    function blocos(r, v, rotVitima) {
+        const lista = listaLesoes(v), B = [];
+        if (!cabeLesoes(r.tipo, r.subtipo, v)) { if (lista.length) B.push({ p: `${rotVitima}: há ${contarLesoes(lista.length)} no croqui de lesões, não incluída(s) porque o tipo de exame ou a condição da vítima não prevê este croqui. Os dados continuam no registro.`, fraco: true }); return B; }
+        if (!lista.length) return [{ p: 'Croqui de lesões não elaborado.', fraco: true }];
+        const im = imagens(lista); im.forEach((x, i) => { if (!i) B.push({ sub: `Croqui de lesões - ${rotVitima}` }); B.push({ ...x, alt: `Croqui de lesões. ${x.leg}` }); });
+        B.push({ sub: `Lesões - ${rotVitima}` }, { tab: tabela(lista) }, { p: `${NOTA_LESOES} ${NOTA_NECRO}`, fraco: true });
+        return B;
+    }
+    return { abrir, fechar, sugerir, blocos, _teste: () => ({ lesoes, vis, folha, aba, sel, ferr, VISTAS }) };
+})();
+
 /* ===== 5-fotos.js: fotos, dados EXIF, GPS e carimbo =====
    A foto original é guardada byte a byte, como o aparelho entregou. O carimbo vai em uma CÓPIA. */
 function lerGPS(ms = 15000) {
@@ -1607,8 +2116,9 @@ const nomeArquivo = r => `Pericia_${(r.protocolo || 'sem_protocolo').replace(/[^
 const extensao = t => ({ 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/gif': 'gif' }[t] || 'jpg');
 
 /* ---------- Conteúdo do relatório (o mesmo para PDF e Word) ----------
-   Blocos: {h}, {sub}, {kv:[[rótulo,valor]]}, {p}, {img:{src,w,h}, leg}
+   Blocos: {h}, {sub}, {kv:[[rótulo,valor]]}, {p}, {img:{src,w,h}, leg, max (altura em mm), alt}, {tab:{cab, larg (mm, soma 170), linhas}}
    Nada some em silêncio: o que ficou em branco é listado como "Não preenchido". */
+const alturaMax = b => b.max || (b.foto ? 105 : 205);
 async function montarRelatorio(r) {
     const B = [], preenche = (campos, o) => {
         const kv = [], falta = [];
@@ -1624,8 +2134,9 @@ async function montarRelatorio(r) {
         B.push({ h: s.titulo });
         if (!s.lista) return preenche(s.campos, r);
         const l = r[s.lista] || []; if (!l.length) B.push({ p: 'Nenhum registro.', fraco: true });
-        l.forEach((x, i) => { B.push({ sub: `${s.item} ${i + 1}` }); preenche(s.campos, x); });
+        l.forEach((x, i) => { B.push({ sub: `${s.item} ${i + 1}` }); preenche(s.campos, x); if (s.lista === 'vitimas') B.push(...Lesoes.blocos(r, x, `${s.item} ${i + 1}`)); });
     });
+    if (!SECOES.some(s => s.lista === 'vitimas' && apareceEm(s, r.tipo))) (r.vitimas || []).forEach((x, i) => B.push(...Lesoes.blocos(r, x, `Vítima ${i + 1}`))); // seção fora deste tipo de exame: avisa se há lesões guardadas
     B.push({ h: 'Croqui do Local' });
     const im = await Croqui.imagem(r.croqui_obj, { legendar: false });
     if (im) { B.push({ img: im }); const lg = Croqui.legenda(r.croqui_obj); if (lg.length) { B.push({ sub: 'Legenda' }); B.push({ kv: lg.map(([n, t]) => [`Vestígio ${n}`, t]) }); } }
@@ -1649,13 +2160,24 @@ function gerarPDF(r, B) {
     const cabe = h => { if (y + h > FIM) { d.addPage(); y = 20; } };
     const texto = (t, x, w, fs, est = 'normal', corTx = 0) => { d.setFont('helvetica', est); d.setFontSize(fs); d.setTextColor(corTx); const a = fs * .45; d.splitTextToSize(latin(t), w).forEach(l => { cabe(a); d.text(l, x, y + a * .75); y += a; }); };
     d.setFont('helvetica', 'bold'); d.setFontSize(15); d.text('LEVANTAMENTO PERICIAL', 105, y + 2, { align: 'center' }); y += 10;
+    const tabela = ({ cab, larg, linhas }) => { // o cabeçalho se repete a cada página; linha maior que a página é dividida
+        const a = 4.1, xs = larg.map((_, i) => X + larg.slice(0, i).reduce((s, v) => s + v, 0));
+        const partir = (cels, est) => { d.setFont('helvetica', est); d.setFontSize(9); return cels.map((t, i) => d.splitTextToSize(latin(t), larg[i] - 3)); };
+        const linha = (cels, est) => { const h = Math.max(...cels.map(t => t.length), 1) * a + 2.4; d.setFont('helvetica', est); d.setFontSize(9); d.setTextColor(0); d.setDrawColor(150); cels.forEach((ls, i) => { if (est === 'bold') { d.setFillColor(233, 236, 239); d.rect(xs[i], y, larg[i], h, 'FD'); } else d.rect(xs[i], y, larg[i], h); ls.forEach((l, j) => d.text(l, xs[i] + 1.5, y + 4 + j * a)); }); y += h; };
+        const topo = () => linha(partir(cab, 'bold'), 'bold'), alt = c => Math.max(...c.map(t => t.length), 1) * a + 2.4; let prim = linhas.length ? alt(partir(linhas[0], 'normal')) : 0;
+        y += 1; cabe(Math.min(10 + prim, 100)); topo();
+        linhas.forEach(l => { let c = partir(l, 'normal'); if (y + alt(c) > FIM && alt(c) < FIM - 40) { d.addPage(); y = 20; topo(); } while (y + alt(c) > FIM) { const n = Math.floor((FIM - y - 2.4) / a); if (n > 0) linha(c.map(t => t.slice(0, n)), 'normal'); c = c.map(t => t.slice(Math.max(n, 0))); d.addPage(); y = 20; topo(); } linha(c, 'normal'); });
+        y += 2;
+    };
     B.forEach((b, i) => {
-        if (b.h) { const prox = B[i + 1]; const alt = prox && prox.img ? Math.min(W * prox.img.h / prox.img.w, prox.foto ? 105 : 205) + 14 : 34; y += 3; cabe(Math.min(alt, FIM - 20)); texto(b.h, X, W, 12, 'bold'); d.setDrawColor(150); d.line(X, y + .5, X + W, y + .5); y += 3; }
-        else if (b.sub) { y += 1; cabe(12); texto(b.sub, X, W, 10.5, 'bold'); }
+        const altImg = q => Math.min(W * q.img.h / q.img.w, alturaMax(q));
+        if (b.h) { const prox = B[i + 1]; const alt = prox && prox.img ? altImg(prox) + 14 : 34; y += 3; cabe(Math.min(alt, FIM - 20)); texto(b.h, X, W, 12, 'bold'); d.setDrawColor(150); d.line(X, y + .5, X + W, y + .5); y += 3; }
+        else if (b.sub) { const q = B[i + 1]; y += 1; cabe(q && q.img ? Math.min(altImg(q) + 14, FIM - 20) : q && q.tab ? 32 : 12); texto(b.sub, X, W, 10.5, 'bold'); }
         else if (b.kv) { b.kv.forEach(([k, v]) => { d.setFont('helvetica', 'bold'); d.setFontSize(10); const lk = d.splitTextToSize(latin(k + ':'), 48); cabe(lk.length * 4.5); const y0 = y, p0 = d.getNumberOfPages(); d.setTextColor(0); lk.forEach((l, j) => d.text(l, X, y0 + 3.4 + j * 4.5)); texto(v, X + 50, W - 50, 10); if (d.getNumberOfPages() === p0) y = Math.max(y, y0 + lk.length * 4.5); y += .8; }); }
+        else if (b.tab) tabela(b.tab);
         else if (b.p) { texto(b.p, X, W, b.fraco ? 9 : 10, b.fraco ? 'italic' : 'normal', b.fraco ? 100 : 0); y += 1; }
         else if (b.img) {
-            const k = Math.min(W / b.img.w, (b.foto ? 105 : 205) / b.img.h), w = b.img.w * k, h = b.img.h * k; d.setFont('helvetica', 'normal'); d.setFontSize(9.5);
+            const k = Math.min(W / b.img.w, alturaMax(b) / b.img.h), w = b.img.w * k, h = b.img.h * k; d.setFont('helvetica', 'normal'); d.setFontSize(9.5);
             const nl = b.leg ? d.splitTextToSize(latin(b.leg), W).length : 0; cabe(Math.min(h + 3 + nl * 4.3, FIM - 20));
             d.addImage(b.img.src, b.img.src.startsWith('data:image/png') ? 'PNG' : 'JPEG', X + (W - w) / 2, y, w, h, undefined, 'FAST'); y += h + 2; if (b.leg) texto(b.leg, X, W, 9.5); y += 4;
         }
@@ -1672,12 +2194,17 @@ function gerarDOCX(r, B) {
     const run = (t, p = '') => `<w:r>${p ? `<w:rPr>${p}</w:rPr>` : ''}${String(t).split('\n').map(l => `<w:t xml:space="preserve">${xe(l)}</w:t>`).join('<w:br/>')}</w:r>`;
     const par = (conteudo, p = '') => `<w:p>${p ? `<w:pPr>${p}</w:pPr>` : ''}${conteudo}</w:p>`;
     const corpo = B.map((b, i) => {
-        const alta = B[i + 1] && B[i + 1].img && !B[i + 1].foto && B[i + 1].img.h > B[i + 1].img.w * .7; // croqui alto começa em página nova
-        if (b.h) return par(run(b.h), '<w:pStyle w:val="Heading1"/>' + (alta ? '<w:pageBreakBefore/>' : '')); if (b.sub) return par(run(b.sub), '<w:pStyle w:val="Heading2"/>');
+        const alta = B[i + 1] && B[i + 1].img && !B[i + 1].foto && !B[i + 1].max && B[i + 1].img.h > B[i + 1].img.w * .7; // croqui alto começa em página nova
+        if (b.h) return par(run(b.h), '<w:pStyle w:val="Heading1"/>' + (alta ? '<w:pageBreakBefore/>' : '')); if (b.sub) return par(run(b.sub), '<w:pStyle w:val="Heading2"/>' + (B[i + 1] && B[i + 1].max > 100 ? '<w:pageBreakBefore/>' : ''));
         if (b.kv) return `<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="2835"/><w:gridCol w:w="6803"/></w:tblGrid>${b.kv.map(([k, v]) => `<w:tr><w:tc><w:tcPr><w:tcW w:w="2835" w:type="dxa"/></w:tcPr>${par(run(k, '<w:b/>'), '<w:spacing w:after="40"/>')}</w:tc><w:tc><w:tcPr><w:tcW w:w="6803" w:type="dxa"/></w:tcPr>${par(run(v), '<w:spacing w:after="40"/>')}</w:tc></w:tr>`).join('')}</w:tbl>` + par('', '<w:spacing w:after="60" w:line="120" w:lineRule="exact"/>');
+        if (b.tab) {
+            const L = b.tab.larg.map(v => Math.round(v * 9638 / 170)), bd = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(k => `<w:${k} w:val="single" w:sz="4" w:space="0" w:color="999999"/>`).join('');
+            const linha = (cels, cab) => `<w:tr><w:trPr><w:cantSplit/>${cab ? '<w:tblHeader/>' : ''}</w:trPr>${cels.map((t, j) => `<w:tc><w:tcPr><w:tcW w:w="${L[j]}" w:type="dxa"/>${cab ? '<w:shd w:val="clear" w:color="auto" w:fill="E9ECEF"/>' : ''}</w:tcPr>${par(run(t, (cab ? '<w:b/>' : '') + '<w:sz w:val="19"/>'), (cab ? '<w:keepNext/>' : '') + '<w:spacing w:before="30" w:after="30"/>')}</w:tc>`).join('')}</w:tr>`;
+            return `<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/><w:tblBorders>${bd}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="85" w:type="dxa"/><w:right w:w="85" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${L.map(v => `<w:gridCol w:w="${v}"/>`).join('')}</w:tblGrid>${linha(b.tab.cab, true)}${b.tab.linhas.map(l => linha(l)).join('')}</w:tbl>` + par('', '<w:spacing w:after="60" w:line="120" w:lineRule="exact"/>');
+        }
         if (b.p) return par(run(b.p, b.fraco ? '<w:i/><w:color w:val="666666"/><w:sz w:val="19"/>' : ''));
         const n = medias.length + 1, ext = b.img.src.startsWith('data:image/png') ? 'png' : 'jpeg'; medias.push({ nome: `word/media/imagem${n}.${ext}`, dados: deBase64(b.img.src) });
-        const k = Math.min(170 / b.img.w, (b.foto ? 105 : 200) / b.img.h) * 36000, cx = Math.round(b.img.w * k), cy = Math.round(b.img.h * k), alt = xe((b.leg || 'Croqui do local').replace(/\n/g, ' '));
+        const k = Math.min(170 / b.img.w, (b.max || (b.foto ? 105 : 200)) / b.img.h) * 36000, cx = Math.round(b.img.w * k), cy = Math.round(b.img.h * k), alt = xe((b.alt || b.leg || 'Croqui do local').replace(/\n/g, ' '));
         return par(`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${n}" name="Imagem ${n}" descr="${alt}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${n}" name="Imagem ${n}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rImg${n}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`, (b.leg ? '<w:keepNext/>' : '') + '<w:jc w:val="center"/>')
             + (b.leg ? par(run(b.leg, '<w:sz w:val="20"/>'), '<w:spacing w:after="200"/><w:jc w:val="center"/>') : '');
     }).join('');
@@ -1871,6 +2398,15 @@ async function abrirCroqui() {
     await Croqui.abrir(croquiAtual, { mudou: d => { croquiAtual = d; marcarAlterado(); }, fechou: d => { croquiAtual = Croqui.vazio(d) ? null : d; miniaturaCroqui(); if (alterado) salvarRascunhoAgora(); if (history.state && history.state.tela === 'croqui') history.back(); } });
     history.pushState({ tela: 'croqui' }, '');
 }
+/* Croqui de lesões: fica nos dados da vítima (cartao._orig), que coletarFormulario preserva */
+function abrirLesoes(cartao) {
+    const nome = $('[data-campo=nome]', cartao).value.trim();
+    Lesoes.abrir(listaLesoes(cartao._orig), $('[data-num]', cartao).textContent + (nome ? ` - ${nome}` : ''), {
+        mudou: l => { cartao._orig = { ...cartao._orig, lesoes: l }; marcarAlterado(); },
+        fechou: () => { atualizarLesoes(); if (alterado) salvarRascunhoAgora(); if (history.state && history.state.tela === 'lesoes') history.back(); }
+    });
+    history.pushState({ tela: 'lesoes' }, '');
+}
 
 /* ---------- Inicialização ---------- */
 (async function iniciar() {
@@ -1888,6 +2424,7 @@ async function abrirCroqui() {
     // Botão "voltar" do aparelho: fecha o que estiver por cima, sem perder dados
     window.addEventListener('popstate', () => {
         if (!$('#croqui-editor').classList.contains('hidden')) { if (dialogoAberto) dialogoAberto('cancelar'); return Croqui.fechar(); }
+        if (!$('#lesoes-editor').classList.contains('hidden')) { if (dialogoAberto) dialogoAberto('cancelar'); return Lesoes.fechar(); }
         if (dialogoAberto) dialogoAberto('cancelar');
         if (!$('#form-view').classList.contains('hidden') && !(history.state && history.state.tela === 'form')) sairDoFormulario();
     });
