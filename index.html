@@ -83,6 +83,7 @@
                 <button class="btn btn-outline-secondary" id="btn-menu">Exportar / importar</button>
             </div>
             <div id="lista-registros"></div>
+            <p id="versao" class="text-center text-muted small mt-4"></p>
             <input type="file" id="arq-importar" accept=".zip,.json,application/json,application/zip" class="hidden">
         </div>
         <div id="form-view" class="hidden">
@@ -496,7 +497,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 </script>
     <script>'use strict';
 /* ===== 1-base.js: utilidades, diálogos, banco local (IndexedDB) e arquivo ZIP ===== */
-const VERSAO_APP = '2.0';
+const VERSAO_APP = '2.1';
 const $ = (s, e = document) => e.querySelector(s);
 const $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -888,7 +889,7 @@ const _cir = (c, x, y, r) => { c.beginPath(); c.arc(x, y, Math.max(r, 0.01), 0, 
 const _eli = (c, x, y, a, b, r = 0) => { c.beginPath(); c.ellipse(x, y, Math.max(a, 0.01), Math.max(b, 0.01), r, 0, 7); };
 const _tx = (c, t, x, y, fs, cor = '#000', peso = 'bold') => { c.fillStyle = cor; c.font = `${peso} ${fs}px Arial, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, x, y); };
 const _fs = (c, f, s) => { if (f) { c.fillStyle = f; c.fill(); } if (s) { c.strokeStyle = s; c.stroke(); } };
-const VIDRO = '#cfe3f1', ASFALTO = '#d5d8dc', ESC = '#222';
+const VIDRO = '#cfe3f1', ASFALTO = '#d5d8dc', ACOST = '#ebe7dc', ESC = '#222';
 function _faixa(c, x1, y1, x2, y2, u) { c.save(); c.strokeStyle = '#fff'; c.lineWidth = u * 0.15; c.setLineDash([u * 1.2, u * 1.2]); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.restore(); }
 function _corpo(c, w, h, cor, lado) {
     c.lineCap = 'round'; c.lineJoin = 'round';
@@ -911,7 +912,14 @@ function _corpo(c, w, h, cor, lado) {
 }
 const SIMBOLOS = {
     /* ---- Trânsito ---- */
-    via: { n: 'Via reta', g: 'transito', w: 7, h: 30, livre: true, chao: true, d(c, w, h) { _ret(c, -w / 2, -h / 2, w, h); _fs(c, ASFALTO); c.strokeStyle = ESC; c.beginPath(); c.moveTo(-w / 2, -h / 2); c.lineTo(-w / 2, h / 2); c.moveTo(w / 2, -h / 2); c.lineTo(w / 2, h / 2); c.stroke(); _faixa(c, 0, -h / 2, 0, h / 2, w / 7); } },
+    /* o.ac = acostamento {e: esquerdo, d: direito}, em fração da largura total. Na curva: e = lado externo, d = lado interno */
+    via: { n: 'Via reta', g: 'transito', w: 7, h: 30, livre: true, chao: true, acost: true, d(c, w, h, cor, o) {
+        const { e, d } = o.ac || { e: 0, d: 0 }, x1 = -w / 2 + w * e, x2 = w / 2 - w * d, u = (x2 - x1) / 7;
+        _ret(c, -w / 2, -h / 2, w, h); _fs(c, ACOST); _ret(c, x1, -h / 2, x2 - x1, h); _fs(c, ASFALTO);
+        c.strokeStyle = ESC; c.beginPath(); c.moveTo(-w / 2, -h / 2); c.lineTo(-w / 2, h / 2); c.moveTo(w / 2, -h / 2); c.lineTo(w / 2, h / 2); c.stroke();
+        c.save(); c.strokeStyle = '#fff'; c.lineWidth = u * .15; [[e, x1], [d, x2]].forEach(([tem, x]) => { if (tem) { c.beginPath(); c.moveTo(x, -h / 2); c.lineTo(x, h / 2); c.stroke(); } }); c.restore();
+        _faixa(c, (x1 + x2) / 2, -h / 2, (x1 + x2) / 2, h / 2, u); } },
+    viaac: { n: 'Via com acostamento', g: 'transito', w: 12, h: 30, como: 'via', chao: true, ac: { e: 2.5 / 12, d: 2.5 / 12 }, d(c, w, h, cor, o) { SIMBOLOS.via.d(c, w, h, cor, { ...o, ac: this.ac }); } },
     cruzamento: { n: 'Cruzamento', g: 'transito', w: 28, h: 28, livre: true, chao: true, d(c, w, h) {
         const a = w * .125, b = h * .125, W = w / 2, H = h / 2; _pol(c, [[-a, -H], [a, -H], [a, -b], [W, -b], [W, b], [a, b], [a, H], [-a, H], [-a, b], [-W, b], [-W, -b], [-a, -b]]); _fs(c, ASFALTO);
         c.strokeStyle = ESC; [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x * a, y * H); c.lineTo(x * a, y * b); c.lineTo(x * W, y * b); c.stroke(); });
@@ -920,10 +928,11 @@ const SIMBOLOS = {
         const a = w * .125, W = w / 2, H = h / 2, y = -H + h * .39; _pol(c, [[-W, -H], [W, -H], [W, y], [a, y], [a, H], [-a, H], [-a, y], [-W, y]]); _fs(c, ASFALTO);
         c.strokeStyle = ESC; c.beginPath(); c.moveTo(-W, -H); c.lineTo(W, -H); c.moveTo(-W, y); c.lineTo(-a, y); c.lineTo(-a, H); c.moveTo(W, y); c.lineTo(a, y); c.lineTo(a, H); c.stroke();
         const u = w / 28; _faixa(c, -W, (-H + y) / 2, W, (-H + y) / 2, u); _faixa(c, 0, y, 0, H, u); } },
-    curva: { n: 'Curva', g: 'transito', w: 22, h: 22, chao: true, d(c, w, h) {
-        const x = w / 2, y = h / 2, R = w, r = w * .68, m = (R + r) / 2; c.beginPath(); c.arc(x, y, R, Math.PI, 1.5 * Math.PI); c.arc(x, y, r, 1.5 * Math.PI, Math.PI, true); c.closePath(); _fs(c, ASFALTO);
-        c.strokeStyle = ESC; [R, r].forEach(q => { c.beginPath(); c.arc(x, y, q, Math.PI, 1.5 * Math.PI); c.stroke(); });
-        c.save(); c.strokeStyle = '#fff'; c.lineWidth = w * .008; c.setLineDash([w * .055, w * .055]); c.beginPath(); c.arc(x, y, m, Math.PI, 1.5 * Math.PI); c.stroke(); c.restore(); } },
+    curva: { n: 'Curva', g: 'transito', w: 22, h: 22, chao: true, acost: true, d(c, w, h, cor, o) {
+        const { e, d, p } = o.ac || { e: 0, d: 0, p: .32 }, x = w / 2, y = h / 2, R = w, R1 = w * (1 - e), r1 = w * (1 - e - p), r = w * (1 - e - p - d);
+        const anel = (a, b, f) => { c.beginPath(); c.arc(x, y, a, Math.PI, 1.5 * Math.PI); c.arc(x, y, b, 1.5 * Math.PI, Math.PI, true); c.closePath(); _fs(c, f); }, arco = q => { c.beginPath(); c.arc(x, y, q, Math.PI, 1.5 * Math.PI); c.stroke(); };
+        anel(R, r, ACOST); anel(R1, r1, ASFALTO); c.strokeStyle = ESC; arco(R); arco(r);
+        const u = w * p / 7; c.save(); c.strokeStyle = '#fff'; c.lineWidth = u * .15; if (e) arco(R1); if (d) arco(r1); c.setLineDash([u * 1.2, u * 1.2]); arco((R1 + r1) / 2); c.restore(); } },
     rotatoria: { n: 'Rotatória', g: 'transito', w: 26, h: 26, chao: true, d(c, w) { _cir(c, 0, 0, w / 2); _fs(c, ASFALTO, ESC); _cir(c, 0, 0, w * .2); _fs(c, '#cfe5c8', ESC); } },
     pedestres: { n: 'Faixa de pedestres', g: 'transito', w: 7, h: 3, livre: true, chao: true, d(c, w, h) { const n = 7, p = w / n; for (let i = 0; i < n; i++) { _ret(c, -w / 2 + i * p + p * .2, -h / 2, p * .6, h); c.save(); c.lineWidth *= .5; _fs(c, '#fff', '#777'); c.restore(); } } },
     carro: { n: 'Carro', g: 'transito', w: 1.8, h: 4.4, cor: '#8fb8de', d(c, w, h, cor) { _ret(c, -w / 2, -h / 2, w, h, w * .28); _fs(c, cor, ESC); _pol(c, [[-w * .4, -h * .2], [w * .4, -h * .2], [w * .32, -h * .07], [-w * .32, -h * .07]]); _fs(c, VIDRO, ESC); _pol(c, [[-w * .32, h * .25], [w * .32, h * .25], [w * .38, h * .35], [-w * .38, h * .35]]); _fs(c, VIDRO, ESC); c.fillStyle = '#ffe680'; c.fillRect(-w * .4, -h * .49, w * .2, h * .025); c.fillRect(w * .2, -h * .49, w * .2, h * .025); } },
@@ -1224,11 +1233,23 @@ const Croqui = (() => {
     }
 
     /* ---------- Ações ---------- */
+    /* Muda o acostamento sem alterar a largura nem a posição das faixas de rolamento (le, ld em metros) */
+    function definirAcostamento(o, le, ld) {
+        const curva = o.k === 'curva', a = o.ac || { e: 0, d: 0, p: curva ? .32 : 1 }, pista = o.w * a.p, E = le * doc.pxm;
+        if (curva) { // o centro da curva fica parado; o lado interno não pode passar dele
+            const interno = o.w * (1 - a.e - a.p), D = Math.min(ld * doc.pxm, interno * .95), W = interno + pista + E, [cx, cy] = paraMundo(o, o.w / 2, o.h / 2);
+            o.w = o.h = W; [o.x, o.y] = paraMundo({ x: cx, y: cy, r: o.r }, -W / 2, -W / 2); o.ac = { e: E / W, d: D / W, p: pista / W };
+        } else {
+            const D = ld * doc.pxm, W = pista + E + D, meio = o.w * (a.e - a.d) / 2; [o.x, o.y] = paraMundo(o, meio - (E - D) / 2, 0);
+            o.w = W; o.ac = { e: E / W, d: D / W, p: pista / W };
+        }
+        if (!le && !ld) delete o.ac;
+    }
     function inserir(k) {
         const s = SIMBOLOS[k], f = s.simb ? 1 / vis.z : doc.pxm, m = mundo({ sx: cv.clientWidth / 2, sy: cv.clientHeight / 2 });
         const n = doc.objs.length % 5 * 8 / vis.z;
-        const o = { t: 'sim', k, id: idNovo(), x: m.x + (s.chao ? 0 : n), y: m.y + (s.chao ? 0 : n), w: s.w * f, h: s.h * f, r: 0, lw: Math.min(1.5 / vis.z, s.simb ? 9 : s.w * f * .06) };
-        if (s.cor) o.cor = s.cor; if ('txt' in s) o.txt = s.txt;
+        const o = { t: 'sim', k: s.como || k, id: idNovo(), x: m.x + (s.chao ? 0 : n), y: m.y + (s.chao ? 0 : n), w: s.w * f, h: s.h * f, r: 0, lw: Math.min(1.5 / vis.z, s.simb ? 9 : s.w * f * .06) };
+        if (s.cor) o.cor = s.cor; if ('txt' in s) o.txt = s.txt; if (s.ac) o.ac = { ...s.ac, p: 1 - s.ac.e - s.ac.d };
         if (s.chao) { const i = doc.objs.findIndex(q => !(q.t === 'sim' && SIMBOLOS[q.k] && SIMBOLOS[q.k].chao)); doc.objs.splice(i < 0 ? doc.objs.length : i, 0, o); } else doc.objs.push(o); // via entra por baixo
         sel = o.id; escolher('sel'); registrar();
         if (o.w * vis.z > cv.clientWidth || o.h * vis.z > cv.clientHeight) enquadrar();
@@ -1257,7 +1278,13 @@ const Croqui = (() => {
                 op: [['ajustar', 'Ajustar o traço a esta medida'], ['calibrar', 'Usar como referência da escala do croqui'], ...(o.t === 'cota' ? [['escrever', 'Só escrever a medida, sem mexer no traço']] : [])]
             });
             else if (o.t === 'cota') campos.push({ id: 'txt', rot: 'Medida', valor: o.txt || '', dica: 'Ex.: 5,20 m' });
-        } else if (m && ['ret', 'eli'].includes(o.t) || (m && s && !s.simb)) campos.push({ id: 'w', rot: 'Largura (m)', valor: metros(o.w / doc.pxm), modo: 'decimal' }, { id: 'h', rot: 'Comprimento (m)', valor: metros(o.h / doc.pxm), modo: 'decimal' });
+        } else if (m && ['ret', 'eli'].includes(o.t) || (m && s && !s.simb)) campos.push({ id: 'w', rot: s && s.acost ? 'Largura total (m)' : 'Largura (m)', valor: metros(o.w / doc.pxm), modo: 'decimal' }, { id: 'h', rot: 'Comprimento (m)', valor: metros(o.h / doc.pxm), modo: 'decimal' });
+        let acAntes = '';
+        if (s && s.acost) {
+            const a = o.ac || { e: 0, d: 0 }, larg = metros((a.e || a.d) * o.w / doc.pxm || 2.5), lado = a.e && a.d ? 'ambos' : a.e ? 'e' : a.d ? 'd' : 'nao', cv = o.k === 'curva';
+            campos.push({ id: 'ac', rot: 'Acostamento', tipo: 'select', valor: lado, op: [['nao', 'Sem acostamento'], ['ambos', 'Dos dois lados'], ['e', cv ? 'Só no lado externo' : 'Só à esquerda'], ['d', cv ? 'Só no lado interno' : 'Só à direita']] }, { id: 'acl', rot: 'Largura do acostamento (m)', valor: larg, modo: 'decimal' });
+            acAntes = lado + larg;
+        }
         if (o.t !== 'marca' && !(s && !s.cor)) campos.push({ id: 'cor', rot: 'Cor', tipo: 'color', valor: o.cor || '#000000' });
         if (!ehSeg(o) && o.t !== 'lapis') campos.push({ id: 'r', rot: 'Rotação (graus)', valor: ((Math.round((o.r || 0) * 180 / Math.PI) % 360) + 360) % 360, modo: 'numeric' });
         const r = await dialogo({ titulo: s ? s.n : NOMES[o.t], campos, botoes: [{ t: 'Cancelar', v: 'cancelar', cls: 'btn-outline-secondary' }, { t: 'Aplicar', v: 'ok', cls: 'btn-primary' }] });
@@ -1269,6 +1296,7 @@ const Croqui = (() => {
         if (v.cor) o.cor = v.cor;
         if ('r' in v && !isNaN(numero(v.r)) && v.r !== String(campos.find(x => x.id === 'r').valor)) o.r = numero(v.r) * Math.PI / 180;
         ['w', 'h'].forEach(k => { const n = numero(v[k]); if (n > 0 && v[k] !== campos.find(x => x.id === k).valor) o[k] = n * doc.pxm; });
+        if ('ac' in v && v.ac + v.acl !== acAntes) { const n = numero(v.acl), q = n > 0 ? n : 2.5; definirAcostamento(o, v.ac === 'ambos' || v.ac === 'e' ? q : 0, v.ac === 'ambos' || v.ac === 'd' ? q : 0); }
         if ('comp' in v) {
             const n = numero(v.comp), L = comp(o), mudou = v.comp !== campos.find(x => x.id === 'comp').valor;
             if (n > 0 && L > 0 && (mudou || v.como !== 'ajustar')) {
@@ -1764,7 +1792,7 @@ async function abrirCroqui() {
 
 /* ---------- Inicialização ---------- */
 (async function iniciar() {
-    montarFormulario();
+    montarFormulario(); $('#versao').textContent = 'Versão ' + VERSAO_APP;
     const pc = Pref.ler('carimbo', { ativo: false, local: true, data: true, gps: true });
     const verCarimbo = () => $('#cb-opcoes').classList.toggle('hidden', !$('#cb-ativo').checked);
     ['ativo', 'local', 'data', 'gps'].forEach(k => { const e = $('#cb-' + k); e.checked = !!pc[k]; e.addEventListener('change', () => { Pref.gravar('carimbo', opcoesCarimbo()); verCarimbo(); }); }); verCarimbo();
